@@ -6,6 +6,7 @@ export const authRateLimiter = rateLimit({
   max: 5,
   standardHeaders: true,
   legacyHeaders: false,
+  // จำกัดความถี่ login: สูงสุด 5 ครั้งใน 15 นาที และตอบกลับด้วยข้อความไทย
   handler: (_req, res) =>
     sendError(res, 'RATE_LIMITED', 'พยายามเข้าสู่ระบบบ่อยเกินไป โปรดลองใหม่ใน 15 นาที', 429),
 });

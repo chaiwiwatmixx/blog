@@ -21,6 +21,7 @@ const getSecretKey = (): Uint8Array => {
 const secretKey = getSecretKey();
 
 export const signAccessToken = async (payload: AccessTokenPayload): Promise<string> => {
+  // เซ็น access token ด้วย HS256 และกำหนดอายุ 24 ชั่วโมง
   return new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(payload.sub)

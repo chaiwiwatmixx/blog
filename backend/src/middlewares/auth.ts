@@ -17,12 +17,14 @@ const getTokenFromRequest = (req: RequestWithCookies): string | null => {
   if (cookies && typeof cookies === 'object') {
     const cookieToken = cookies[ACCESS_TOKEN_COOKIE];
     if (typeof cookieToken === 'string' && cookieToken.length > 0) {
+      // ใช้ token จาก cookie เป็นลำดับแรก
       return cookieToken;
     }
   }
 
   const authHeader = req.headers.authorization;
   if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    // fallback: ใช้ Authorization header แบบ Bearer
     return authHeader.slice('Bearer '.length);
   }
 
@@ -34,12 +36,14 @@ export const requireAdmin = async (
   res: Response,
   next: NextFunction,
 ): Promise<Response | void> => {
+  // ดึง token จาก cookie หรือ header
   const token = getTokenFromRequest(req);
 
   if (!token) {
     return sendError(res, 'UNAUTHORIZED', 'กรุณาเข้าสู่ระบบ', 401);
   }
 
+  // ตรวจสอบ token และแนบข้อมูล admin กับ request
   const result = await validateToken(token);
 
   if (!result) {

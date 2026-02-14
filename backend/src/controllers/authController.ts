@@ -21,6 +21,7 @@ type AsyncRequestHandler<P = unknown, ResBody = unknown, ReqBody = unknown> = (
 export const loginHandler: AsyncRequestHandler<unknown, unknown, LoginInput> = async (req, res, next) => {
   try {
     const { email, password } = req.body;
+    // ตรวจสอบ credential และคืน token + โปรไฟล์ admin
     const result = await login(email, password);
 
     if (!result) {
@@ -28,6 +29,7 @@ export const loginHandler: AsyncRequestHandler<unknown, unknown, LoginInput> = a
       return;
     }
 
+    // ตั้ง cookie httpOnly สำหรับ access token
     res.cookie(ACCESS_TOKEN_COOKIE, result.token, buildCookieOptions());
     sendSuccess(res, { admin: result.admin });
   } catch (error) {
@@ -38,6 +40,7 @@ export const loginHandler: AsyncRequestHandler<unknown, unknown, LoginInput> = a
 export const logoutHandler: RequestHandler = (_req, res, next) => {
   try {
     logout();
+    // ล้าง cookie token ออกจากเบราว์เซอร์
     res.clearCookie(ACCESS_TOKEN_COOKIE, buildCookieOptions());
     sendSuccess(res, { message: 'ออกจากระบบสำเร็จ' });
   } catch (error) {
@@ -52,5 +55,6 @@ export const meHandler: RequestHandler = (req, res) => {
     return;
   }
 
+  // คืนข้อมูล admin จาก token ที่ validate แล้ว
   sendSuccess(res, authReq.admin);
 };

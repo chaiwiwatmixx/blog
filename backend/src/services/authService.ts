@@ -8,6 +8,7 @@ export type SafeAdmin = Omit<Admin, 'password'>;
 const sanitizeAdmin = (admin: Admin): SafeAdmin => {
   const { password: _password, ...safeAdmin } = admin;
   void _password;
+  // ตัด field password ออกจากผลลัพธ์ที่ส่งคืน
   return safeAdmin;
 };
 
@@ -15,17 +16,20 @@ export const login = async (
   email: string,
   password: string,
 ): Promise<{ token: string; admin: SafeAdmin } | null> => {
+  // หา admin ตามอีเมล
   const admin = await prisma.admin.findUnique({ where: { email } });
 
   if (!admin) {
     return null;
   }
 
+  // ตรวจรหัสผ่านว่าถูกต้องหรือไม่
   const isValid = await comparePassword(password, admin.password);
   if (!isValid) {
     return null;
   }
 
+  // สร้าง JWT token พร้อม payload พื้นฐาน
   const token = await signAccessToken({
     sub: admin.id,
     email: admin.email,
@@ -39,6 +43,7 @@ export const validateToken = async (
   token: string,
 ): Promise<{ admin: SafeAdmin; payload: AccessTokenPayload } | null> => {
   try {
+    // verify token และโหลด admin จากฐานข้อมูล
     const payload = await verifyAccessToken(token);
     const admin = await prisma.admin.findUnique({ where: { id: payload.sub } });
 
