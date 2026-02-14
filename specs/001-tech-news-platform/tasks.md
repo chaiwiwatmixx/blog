@@ -81,13 +81,13 @@
 
 ### 3.1 Express App Setup
 
-- [ ] T021 [API] สร้าง backend/src/app.ts พร้อม Express setup และ middleware
-- [ ] T022 [P] [API] สร้าง backend/src/middlewares/errorHandler.ts
-- [ ] T023 [P] [API] สร้าง backend/src/middlewares/validate.ts สำหรับ Zod validation
-- [ ] T024 [P] [API] สร้าง backend/src/utils/response.ts สำหรับ standard response format
-- [ ] T025 [P] [API] สร้าง backend/src/types/index.ts สำหรับ TypeScript types
-- [ ] T026 [API] สร้าง backend/src/routes/index.ts route aggregator
-- [ ] T027 [API] ทดสอบ health check endpoint GET /api/v1/health
+- [x] T021 [API] สร้าง backend/src/app.ts พร้อม Express setup และ middleware
+- [x] T022 [P] [API] สร้าง backend/src/middlewares/errorHandler.ts
+- [x] T023 [P] [API] สร้าง backend/src/middlewares/validate.ts สำหรับ Zod validation
+- [x] T024 [P] [API] สร้าง backend/src/utils/response.ts สำหรับ standard response format
+- [x] T025 [P] [API] สร้าง backend/src/types/index.ts สำหรับ TypeScript types
+- [x] T026 [API] สร้าง backend/src/routes/index.ts route aggregator
+- [x] T027 [API] ทดสอบ health check endpoint GET /api/v1/health
 
 **Checkpoint**: Backend server รันได้ที่ port 3001
 
