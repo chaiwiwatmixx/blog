@@ -55,13 +55,13 @@
 
 ### 2.1 Prisma Setup
 
-- [ ] T009 [DB] สร้าง backend/prisma/schema.prisma ตาม data-model.md
-- [ ] T010 [DB] เพิ่ม Admin model ใน schema.prisma
-- [ ] T011 [P] [DB] เพิ่ม Category model ใน schema.prisma
-- [ ] T012 [P] [DB] เพิ่ม Tag model ใน schema.prisma
-- [ ] T013 [DB] เพิ่ม Article model พร้อม relations ใน schema.prisma
-- [ ] T014 [DB] เพิ่ม ArticleTag join table ใน schema.prisma
-- [ ] T015 [DB] เพิ่ม indexes สำหรับ performance ใน schema.prisma
+- [x] T009 [DB] สร้าง backend/prisma/schema.prisma ตาม data-model.md
+- [x] T010 [DB] เพิ่ม Admin model ใน schema.prisma
+- [x] T011 [P] [DB] เพิ่ม Category model ใน schema.prisma
+- [x] T012 [P] [DB] เพิ่ม Tag model ใน schema.prisma
+- [x] T013 [DB] เพิ่ม Article model พร้อม relations ใน schema.prisma
+- [x] T014 [DB] เพิ่ม ArticleTag join table ใน schema.prisma
+- [x] T015 [DB] เพิ่ม indexes สำหรับ performance ใน schema.prisma
 
 ### 2.2 Migrations & Seed
 
