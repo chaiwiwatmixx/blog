@@ -65,11 +65,11 @@
 
 ### 2.2 Migrations & Seed
 
-- [ ] T016 [DB] รัน prisma migrate dev สร้าง initial migration
-- [ ] T017 [DB] สร้าง backend/prisma/seed.ts พร้อม default admin user
-- [ ] T018 [DB] เพิ่ม seed data สำหรับ categories ใน seed.ts
-- [ ] T019 [DB] เพิ่ม seed data สำหรับ tags ใน seed.ts
-- [ ] T020 [DB] ทดสอบ seed script ว่าทำงานถูกต้อง
+- [x] T016 [DB] รัน prisma migrate dev สร้าง initial migration
+- [x] T017 [DB] สร้าง backend/prisma/seed.ts พร้อม default admin user
+- [x] T018 [DB] เพิ่ม seed data สำหรับ categories ใน seed.ts
+- [x] T019 [DB] เพิ่ม seed data สำหรับ tags ใน seed.ts
+- [x] T020 [DB] ทดสอบ seed script ว่าทำงานถูกต้อง
 
 **Checkpoint**: Database พร้อมใช้งาน รัน `pnpm prisma studio` ดูข้อมูลได้
 
