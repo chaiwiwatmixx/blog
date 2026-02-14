@@ -26,7 +26,7 @@ app.use('/api/v1', router);
 
 app.use(errorHandler);
 
-const PORT = Number(process.env.PORT) || 3001;
+const PORT = Number(process.env.PORT) || 8080;
 
 if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, () => {
