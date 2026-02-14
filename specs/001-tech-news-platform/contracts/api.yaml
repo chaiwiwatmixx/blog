@@ -1,0 +1,1166 @@
+openapi: 3.1.0
+info:
+  title: TechNews API
+  description: REST API สำหรับเว็บข่าวและบทความเทคโนโลยี
+  version: 1.0.0
+  contact:
+    name: TechNews Team
+
+servers:
+  - url: http://localhost:3001/api/v1
+    description: Development server
+  - url: https://api.technews.com/v1
+    description: Production server
+
+tags:
+  - name: Auth
+    description: Admin authentication
+  - name: Admin Articles
+    description: Article management (Admin)
+  - name: Admin Categories
+    description: Category management (Admin)
+  - name: Admin Tags
+    description: Tag management (Admin)
+  - name: Public Articles
+    description: Public article endpoints
+  - name: Public Categories
+    description: Public category endpoints
+  - name: Public Tags
+    description: Public tag endpoints
+  - name: Search
+    description: Search functionality
+  - name: Home
+    description: Homepage data
+
+paths:
+  # ============================================
+  # AUTH ENDPOINTS
+  # ============================================
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Admin login
+      description: เข้าสู่ระบบ Admin ด้วย email และ password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: httpOnly cookie with access token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Admin logout
+      description: ออกจากระบบและลบ token
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Get current admin
+      description: ดึงข้อมูล Admin ที่ login อยู่
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: Current admin info
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Admin'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  # ============================================
+  # ADMIN ARTICLE ENDPOINTS
+  # ============================================
+  /admin/articles:
+    get:
+      tags: [Admin Articles]
+      summary: List all articles
+      description: รายการบทความทั้งหมด (Draft + Published)
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [all, draft, published]
+            default: all
+        - name: categoryId
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of articles
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ArticleListItem'
+                      meta:
+                        $ref: '#/components/schemas/PaginationMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      tags: [Admin Articles]
+      summary: Create article
+      description: สร้างบทความใหม่
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateArticleRequest'
+      responses:
+        '201':
+          description: Article created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Article'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /admin/articles/{id}:
+    get:
+      tags: [Admin Articles]
+      summary: Get article by ID
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ArticleIdParam'
+      responses:
+        '200':
+          description: Article details
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Article'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags: [Admin Articles]
+      summary: Update article
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ArticleIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateArticleRequest'
+      responses:
+        '200':
+          description: Article updated
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Article'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags: [Admin Articles]
+      summary: Delete article
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ArticleIdParam'
+      responses:
+        '200':
+          description: Article deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /admin/articles/{id}/publish:
+    post:
+      tags: [Admin Articles]
+      summary: Publish article
+      description: เผยแพร่บทความ (Draft → Published)
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ArticleIdParam'
+      responses:
+        '200':
+          description: Article published
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Article'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /admin/articles/{id}/unpublish:
+    post:
+      tags: [Admin Articles]
+      summary: Unpublish article
+      description: ยกเลิกการเผยแพร่บทความ (Published → Draft)
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ArticleIdParam'
+      responses:
+        '200':
+          description: Article unpublished
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Article'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ============================================
+  # ADMIN CATEGORY ENDPOINTS
+  # ============================================
+  /admin/categories:
+    get:
+      tags: [Admin Categories]
+      summary: List all categories
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/CategoryWithCount'
+
+    post:
+      tags: [Admin Categories]
+      summary: Create category
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCategoryRequest'
+      responses:
+        '201':
+          description: Category created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /admin/categories/{id}:
+    put:
+      tags: [Admin Categories]
+      summary: Update category
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCategoryRequest'
+      responses:
+        '200':
+          description: Category updated
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags: [Admin Categories]
+      summary: Delete category
+      description: ลบหมวดหมู่ (เฉพาะที่ไม่มีบทความ)
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Category deleted
+        '400':
+          description: Category has articles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ============================================
+  # ADMIN TAG ENDPOINTS
+  # ============================================
+  /admin/tags:
+    get:
+      tags: [Admin Tags]
+      summary: List all tags
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: List of tags
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/TagWithCount'
+
+    post:
+      tags: [Admin Tags]
+      summary: Create tag
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTagRequest'
+      responses:
+        '201':
+          description: Tag created
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /admin/tags/{id}:
+    put:
+      tags: [Admin Tags]
+      summary: Update tag
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTagRequest'
+      responses:
+        '200':
+          description: Tag updated
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    delete:
+      tags: [Admin Tags]
+      summary: Delete tag
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Tag deleted
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ============================================
+  # PUBLIC ARTICLE ENDPOINTS
+  # ============================================
+  /public/articles:
+    get:
+      tags: [Public Articles]
+      summary: List published articles
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [latest, popular]
+            default: latest
+      responses:
+        '200':
+          description: List of published articles
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/PublicArticle'
+                      meta:
+                        $ref: '#/components/schemas/PaginationMeta'
+
+  /public/articles/{slug}:
+    get:
+      tags: [Public Articles]
+      summary: Get article by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Article details
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PublicArticleDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /public/articles/{slug}/view:
+    post:
+      tags: [Public Articles]
+      summary: Increment view count
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: View counted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /public/articles/{slug}/related:
+    get:
+      tags: [Public Articles]
+      summary: Get related articles
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 6
+            maximum: 10
+      responses:
+        '200':
+          description: Related articles
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/PublicArticle'
+
+  # ============================================
+  # PUBLIC CATEGORY ENDPOINTS
+  # ============================================
+  /public/categories:
+    get:
+      tags: [Public Categories]
+      summary: List all categories
+      responses:
+        '200':
+          description: List of categories
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/CategoryWithCount'
+
+  /public/categories/{slug}/articles:
+    get:
+      tags: [Public Categories]
+      summary: Get articles in category
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Articles in category
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          category:
+                            $ref: '#/components/schemas/Category'
+                          articles:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/PublicArticle'
+                      meta:
+                        $ref: '#/components/schemas/PaginationMeta'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ============================================
+  # PUBLIC TAG ENDPOINTS
+  # ============================================
+  /public/tags:
+    get:
+      tags: [Public Tags]
+      summary: List all tags
+      responses:
+        '200':
+          description: List of tags
+
+  /public/tags/{slug}/articles:
+    get:
+      tags: [Public Tags]
+      summary: Get articles with tag
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Articles with tag
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ============================================
+  # SEARCH ENDPOINT
+  # ============================================
+  /public/search:
+    get:
+      tags: [Search]
+      summary: Search articles
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 2
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/SearchResult'
+                      meta:
+                        allOf:
+                          - $ref: '#/components/schemas/PaginationMeta'
+                          - type: object
+                            properties:
+                              query:
+                                type: string
+
+  # ============================================
+  # HOME ENDPOINTS
+  # ============================================
+  /public/home/featured:
+    get:
+      tags: [Home]
+      summary: Get featured articles
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 3
+            maximum: 5
+      responses:
+        '200':
+          description: Featured articles
+
+  /public/home/latest:
+    get:
+      tags: [Home]
+      summary: Get latest articles
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+            maximum: 20
+      responses:
+        '200':
+          description: Latest articles
+
+  /public/home/popular:
+    get:
+      tags: [Home]
+      summary: Get popular articles
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 5
+            maximum: 10
+      responses:
+        '200':
+          description: Popular articles
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: accessToken
+
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+
+    LimitParam:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+
+    ArticleIdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+
+  schemas:
+    # Base Response
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+
+    PaginationMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        totalPages:
+          type: integer
+
+    # Auth
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+
+    LoginResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessResponse'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                admin:
+                  $ref: '#/components/schemas/Admin'
+
+    Admin:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+
+    # Category
+    Category:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+
+    CategoryWithCount:
+      allOf:
+        - $ref: '#/components/schemas/Category'
+        - type: object
+          properties:
+            _count:
+              type: object
+              properties:
+                articles:
+                  type: integer
+
+    CreateCategoryRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        slug:
+          type: string
+        description:
+          type: string
+
+    UpdateCategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+
+    # Tag
+    Tag:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+
+    TagWithCount:
+      allOf:
+        - $ref: '#/components/schemas/Tag'
+        - type: object
+          properties:
+            _count:
+              type: object
+              properties:
+                articles:
+                  type: integer
+
+    CreateTagRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+
+    UpdateTagRequest:
+      type: object
+      properties:
+        name:
+          type: string
+
+    # Article
+    Article:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        slug:
+          type: string
+        excerpt:
+          type: string
+        content:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+        videoUrl:
+          type: string
+          nullable: true
+        published:
+          type: boolean
+        publishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        views:
+          type: integer
+        category:
+          $ref: '#/components/schemas/Category'
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+        author:
+          $ref: '#/components/schemas/Admin'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ArticleListItem:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        slug:
+          type: string
+        published:
+          type: boolean
+        publishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        views:
+          type: integer
+        category:
+          $ref: '#/components/schemas/Category'
+        createdAt:
+          type: string
+          format: date-time
+
+    PublicArticle:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        slug:
+          type: string
+        excerpt:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+        publishedAt:
+          type: string
+          format: date-time
+        views:
+          type: integer
+        category:
+          $ref: '#/components/schemas/Category'
+
+    PublicArticleDetail:
+      allOf:
+        - $ref: '#/components/schemas/PublicArticle'
+        - type: object
+          properties:
+            content:
+              type: string
+            videoUrl:
+              type: string
+              nullable: true
+            tags:
+              type: array
+              items:
+                $ref: '#/components/schemas/Tag'
+            author:
+              type: object
+              properties:
+                name:
+                  type: string
+
+    CreateArticleRequest:
+      type: object
+      required: [title, excerpt, content, categoryId]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        slug:
+          type: string
+        excerpt:
+          type: string
+          minLength: 1
+          maxLength: 500
+        content:
+          type: string
+          minLength: 1
+        imageUrl:
+          type: string
+          format: uri
+        videoUrl:
+          type: string
+          format: uri
+        categoryId:
+          type: string
+        tagIds:
+          type: array
+          items:
+            type: string
+
+    UpdateArticleRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        slug:
+          type: string
+        excerpt:
+          type: string
+        content:
+          type: string
+        imageUrl:
+          type: string
+          format: uri
+          nullable: true
+        videoUrl:
+          type: string
+          format: uri
+          nullable: true
+        categoryId:
+          type: string
+        tagIds:
+          type: array
+          items:
+            type: string
+
+    SearchResult:
+      allOf:
+        - $ref: '#/components/schemas/PublicArticle'
+        - type: object
+          properties:
+            relevance:
+              type: number
+              description: Search relevance score
+
+  responses:
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              code: UNAUTHORIZED
+              message: กรุณาเข้าสู่ระบบ
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              code: NOT_FOUND
+              message: ไม่พบข้อมูลที่ต้องการ
+
+    ValidationError:
+      description: Validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              code: VALIDATION_ERROR
+              message: ข้อมูลไม่ถูกต้อง
+              details:
+                title: ต้องมีความยาว 1-200 ตัวอักษร
+
+    RateLimited:
+      description: Too many requests
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            error:
+              code: RATE_LIMIT_EXCEEDED
+              message: ลองใหม่อีกครั้งใน 15 นาที

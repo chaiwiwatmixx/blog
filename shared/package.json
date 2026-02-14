@@ -1,0 +1,11 @@
+{
+  "name": "shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TechNews Platform - Shared Types",
+  "main": "types/index.ts",
+  "types": "types/index.ts",
+  "devDependencies": {
+    "typescript": "^5.4.2"
+  }
+}
