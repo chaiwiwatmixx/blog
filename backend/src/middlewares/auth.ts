@@ -1,0 +1,53 @@
+import type { NextFunction, Request, Response } from 'express';
+import { validateToken, type SafeAdmin } from '../services/authService.js';
+import type { AccessTokenPayload } from '../utils/jwt.js';
+import { sendError } from '../utils/response.js';
+
+type RequestWithCookies = Omit<Request, 'cookies'> & { cookies?: Record<string, string | undefined> };
+
+export interface AuthenticatedRequest extends RequestWithCookies {
+  admin?: SafeAdmin;
+  tokenPayload?: AccessTokenPayload;
+}
+
+export const ACCESS_TOKEN_COOKIE = 'accessToken';
+
+const getTokenFromRequest = (req: RequestWithCookies): string | null => {
+  const cookies = req.cookies as Record<string, unknown> | undefined;
+  if (cookies && typeof cookies === 'object') {
+    const cookieToken = cookies[ACCESS_TOKEN_COOKIE];
+    if (typeof cookieToken === 'string' && cookieToken.length > 0) {
+      return cookieToken;
+    }
+  }
+
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    return authHeader.slice('Bearer '.length);
+  }
+
+  return null;
+};
+
+export const requireAdmin = async (
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<Response | void> => {
+  const token = getTokenFromRequest(req);
+
+  if (!token) {
+    return sendError(res, 'UNAUTHORIZED', 'กรุณาเข้าสู่ระบบ', 401);
+  }
+
+  const result = await validateToken(token);
+
+  if (!result) {
+    return sendError(res, 'UNAUTHORIZED', 'โทเคนไม่ถูกต้องหรือหมดอายุ', 401);
+  }
+
+  req.admin = result.admin;
+  req.tokenPayload = result.payload;
+
+  return next();
+};

@@ -101,31 +101,31 @@
 
 ### 4.1 Auth Utilities
 
-- [ ] T028 [P] [AUTH] สร้าง backend/src/utils/jwt.ts สำหรับ JWT functions (jose)
-- [ ] T029 [P] [AUTH] สร้าง backend/src/utils/password.ts สำหรับ bcrypt functions
-- [ ] T030 [P] [AUTH] สร้าง backend/src/validators/auth.ts สำหรับ login schema (Zod)
+- [x] T028 [P] [AUTH] สร้าง backend/src/utils/jwt.ts สำหรับ JWT functions (jose)
+- [x] T029 [P] [AUTH] สร้าง backend/src/utils/password.ts สำหรับ bcrypt functions
+- [x] T030 [P] [AUTH] สร้าง backend/src/validators/auth.ts สำหรับ login schema (Zod)
 
 ### 4.2 Auth Service & Controller
 
-- [ ] T031 [AUTH] สร้าง backend/src/services/authService.ts
+- [x] T031 [AUTH] สร้าง backend/src/services/authService.ts
   - login(email, password) → token
   - validateToken(token) → admin
   - logout()
-- [ ] T032 [AUTH] สร้าง backend/src/controllers/authController.ts
+- [x] T032 [AUTH] สร้าง backend/src/controllers/authController.ts
   - POST /login
   - POST /logout
   - GET /me
 
 ### 4.3 Auth Middleware & Routes
 
-- [ ] T033 [AUTH] สร้าง backend/src/middlewares/auth.ts (requireAdmin middleware)
-- [ ] T034 [AUTH] สร้าง backend/src/routes/auth.ts
-- [ ] T035 [AUTH] ลงทะเบียน auth routes ใน routes/index.ts
+- [x] T033 [AUTH] สร้าง backend/src/middlewares/auth.ts (requireAdmin middleware)
+- [x] T034 [AUTH] สร้าง backend/src/routes/auth.ts
+- [x] T035 [AUTH] ลงทะเบียน auth routes ใน routes/index.ts
 
 ### 4.4 Rate Limiting
 
-- [ ] T036 [AUTH] สร้าง backend/src/middlewares/rateLimiter.ts (5 attempts / 15 min)
-- [ ] T037 [AUTH] Apply rate limiter ให้ login endpoint
+- [x] T036 [AUTH] สร้าง backend/src/middlewares/rateLimiter.ts (5 attempts / 15 min)
+- [x] T037 [AUTH] Apply rate limiter ให้ login endpoint
 
 **Checkpoint**: ทดสอบ Login/Logout ผ่าน cURL ได้
 
