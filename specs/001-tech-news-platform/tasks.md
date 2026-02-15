@@ -173,20 +173,20 @@
 
 ### 5.4 Category API (for Article Creation)
 
-- [ ] T046 [P] [BLOG] สร้าง backend/src/validators/category.ts
-- [ ] T047 [BLOG] สร้าง backend/src/services/categoryService.ts
+- [x] T046 [P] [BLOG] สร้าง backend/src/validators/category.ts
+- [x] T047 [BLOG] สร้าง backend/src/services/categoryService.ts
   - create(data), findAll(), findById(id), update(id, data), delete(id)
-- [ ] T048 [BLOG] สร้าง backend/src/controllers/categoryController.ts
-- [ ] T049 [BLOG] สร้าง backend/src/routes/categories.ts
-- [ ] T050 [BLOG] ลงทะเบียน categories routes ใน routes/index.ts
+- [x] T048 [BLOG] สร้าง backend/src/controllers/categoryController.ts
+- [x] T049 [BLOG] สร้าง backend/src/routes/categories.ts
+- [x] T050 [BLOG] ลงทะเบียน categories routes ใน routes/index.ts
 
 ### 5.5 Tag API
 
-- [ ] T051 [P] [BLOG] สร้าง backend/src/validators/tag.ts
-- [ ] T052 [BLOG] สร้าง backend/src/services/tagService.ts
-- [ ] T053 [BLOG] สร้าง backend/src/controllers/tagController.ts
-- [ ] T054 [BLOG] สร้าง backend/src/routes/tags.ts
-- [ ] T055 [BLOG] ลงทะเบียน tags routes ใน routes/index.ts
+- [x] T051 [P] [BLOG] สร้าง backend/src/validators/tag.ts
+- [x] T052 [BLOG] สร้าง backend/src/services/tagService.ts
+- [x] T053 [BLOG] สร้าง backend/src/controllers/tagController.ts
+- [x] T054 [BLOG] สร้าง backend/src/routes/tags.ts
+- [x] T055 [BLOG] ลงทะเบียน tags routes ใน routes/index.ts
 
 **Checkpoint**: ทดสอบ Article CRUD ผ่าน cURL ได้
 
