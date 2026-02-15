@@ -31,27 +31,30 @@ const getTokenFromRequest = (req: RequestWithCookies): string | null => {
   return null;
 };
 
+// Middleware ตรวจสอบสิทธิ์ผู้ดูแลระบบและแนบข้อมูล admin ใน request
 export const requireAdmin = async (
   req: AuthenticatedRequest,
   res: Response,
   next: NextFunction,
-): Promise<Response | void> => {
+): Promise<void> => {
   // ดึง token จาก cookie หรือ header
   const token = getTokenFromRequest(req);
 
   if (!token) {
-    return sendError(res, 'UNAUTHORIZED', 'กรุณาเข้าสู่ระบบ', 401);
+    sendError(res, 'UNAUTHORIZED', 'กรุณาเข้าสู่ระบบ', 401);
+    return;
   }
 
   // ตรวจสอบ token และแนบข้อมูล admin กับ request
   const result = await validateToken(token);
 
   if (!result) {
-    return sendError(res, 'UNAUTHORIZED', 'โทเคนไม่ถูกต้องหรือหมดอายุ', 401);
+    sendError(res, 'UNAUTHORIZED', 'โทเคนไม่ถูกต้องหรือหมดอายุ', 401);
+    return;
   }
 
   req.admin = result.admin;
   req.tokenPayload = result.payload;
 
-  return next();
+  next();
 };

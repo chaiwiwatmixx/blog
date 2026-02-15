@@ -139,16 +139,16 @@
 
 ### 5.1 Article Validators
 
-- [ ] T038 [P] [BLOG] สร้าง backend/src/validators/article.ts
+- [x] T038 [P] [BLOG] สร้าง backend/src/validators/article.ts
   - createArticleSchema
   - updateArticleSchema
-- [ ] T039 [P] [BLOG] สร้าง backend/src/utils/slug.ts (slugify function)
-- [ ] T040 [P] [BLOG] สร้าง backend/src/utils/sanitize.ts (DOMPurify)
-- [ ] T041 [P] [BLOG] สร้าง backend/src/utils/youtube.ts (extract video ID)
+- [x] T039 [P] [BLOG] สร้าง backend/src/utils/slug.ts (slugify function)
+- [x] T040 [P] [BLOG] สร้าง backend/src/utils/sanitize.ts (DOMPurify)
+- [x] T041 [P] [BLOG] สร้าง backend/src/utils/youtube.ts (extract video ID)
 
 ### 5.2 Article Service
 
-- [ ] T042 [BLOG] สร้าง backend/src/services/articleService.ts
+- [x] T042 [BLOG] สร้าง backend/src/services/articleService.ts
   - create(data, authorId)
   - findById(id)
   - findBySlug(slug)
@@ -160,7 +160,7 @@
 
 ### 5.3 Article Controller & Routes
 
-- [ ] T043 [BLOG] สร้าง backend/src/controllers/articleController.ts
+- [x] T043 [BLOG] สร้าง backend/src/controllers/articleController.ts
   - GET /admin/articles (list)
   - POST /admin/articles (create)
   - GET /admin/articles/:id (get)
@@ -168,8 +168,8 @@
   - DELETE /admin/articles/:id (delete)
   - POST /admin/articles/:id/publish
   - POST /admin/articles/:id/unpublish
-- [ ] T044 [BLOG] สร้าง backend/src/routes/articles.ts (admin routes)
-- [ ] T045 [BLOG] ลงทะเบียน articles routes ใน routes/index.ts
+- [x] T044 [BLOG] สร้าง backend/src/routes/articles.ts (admin routes)
+- [x] T045 [BLOG] ลงทะเบียน articles routes ใน routes/index.ts
 
 ### 5.4 Category API (for Article Creation)
 

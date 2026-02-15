@@ -21,7 +21,6 @@
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "baseUrl": ".",
-    "allowImportingTsExtensions": true,
     "paths": {
       "@/*": ["src/*"]
     }
