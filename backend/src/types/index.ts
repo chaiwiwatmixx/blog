@@ -2,6 +2,7 @@ export interface ApiMeta {
   page?: number;
   limit?: number;
   total?: number;
+  query?: string;
 }
 
 export interface ApiError {

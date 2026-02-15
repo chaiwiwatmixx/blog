@@ -200,7 +200,7 @@
 
 ### 6.1 Public Article API
 
-- [ ] T056 [API] สร้าง backend/src/services/publicService.ts
+- [x] T056 [API] สร้าง backend/src/services/publicService.ts
   - getPublishedArticles(pagination, sort)
   - getArticleBySlug(slug)
   - incrementViews(slug)
@@ -208,14 +208,14 @@
   - getFeaturedArticles(limit)
   - getLatestArticles(limit)
   - getPopularArticles(limit)
-- [ ] T057 [API] สร้าง backend/src/controllers/publicController.ts
-- [ ] T058 [API] สร้าง backend/src/routes/public.ts
+- [x] T057 [API] สร้าง backend/src/controllers/publicController.ts
+- [x] T058 [API] สร้าง backend/src/routes/public.ts
 
 ### 6.2 Search API
 
-- [ ] T059 [API] สร้าง backend/src/services/searchService.ts
+- [x] T059 [API] สร้าง backend/src/services/searchService.ts
   - search(query, pagination) → articles with relevance
-- [ ] T060 [API] เพิ่ม search endpoint ใน publicController.ts
+- [x] T060 [API] เพิ่ม search endpoint ใน publicController.ts
   - GET /public/search?q=&page=&limit=
 
 ### 6.3 Category & Tag Public API

@@ -4,6 +4,7 @@ import { authRouter } from './auth.js';
 import { articlesRouter } from './articles.js';
 import { categoriesRouter } from './categories.js';
 import { tagsRouter } from './tags.js';
+import { publicRouter } from './public.js';
 
 export const apiRouter: Router = Router();
 
@@ -15,5 +16,6 @@ apiRouter.use('/auth', authRouter);
 apiRouter.use('/admin/articles', articlesRouter);
 apiRouter.use('/admin/categories', categoriesRouter);
 apiRouter.use('/admin/tags', tagsRouter);
+apiRouter.use('/public', publicRouter);
 
 export default apiRouter;
