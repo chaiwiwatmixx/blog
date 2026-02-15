@@ -26,6 +26,18 @@ type PublicListResult = {
   total: number;
 };
 
+type CategoryArticlesResult = {
+  category: { id: string; name: string; slug: string; description: string | null };
+  items: PublicArticle[];
+  total: number;
+};
+
+type TagArticlesResult = {
+  tag: { id: string; name: string; slug: string };
+  items: PublicArticle[];
+  total: number;
+};
+
 type PublicArticleDetailResult = PublicArticleDetail | null;
 
 // include พื้นฐานที่ใช้ซ้ำ (category)
@@ -98,6 +110,67 @@ export const getArticleBySlug = async (slug: string): Promise<PublicArticleDetai
   });
 
   return article ? toPublicArticleDetail(article) : null;
+};
+
+// ดึงบทความตาม slug ของหมวดหมู่
+export const getArticlesByCategorySlug = async (
+  slug: string,
+  page: number,
+  limit: number,
+): Promise<CategoryArticlesResult | null> => {
+  const category = await prisma.category.findUnique({ where: { slug } });
+  if (!category) return null;
+
+  const where: Prisma.ArticleWhereInput = { published: true, categoryId: category.id };
+
+  const [total, records] = await prisma.$transaction([
+    prisma.article.count({ where }),
+    prisma.article.findMany({
+      where,
+      include: baseInclude,
+      orderBy: [{ publishedAt: 'desc' }],
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+  ]);
+
+  return {
+    category: { id: category.id, name: category.name, slug: category.slug, description: category.description ?? null },
+    items: records.map(toPublicArticle),
+    total,
+  };
+};
+
+// ดึงบทความตาม slug ของแท็ก
+export const getArticlesByTagSlug = async (
+  slug: string,
+  page: number,
+  limit: number,
+): Promise<TagArticlesResult | null> => {
+  const tag = await prisma.tag.findUnique({ where: { slug } });
+  if (!tag) return null;
+
+  const where: Prisma.ArticleWhereInput = {
+    published: true,
+    tags: { some: { tagId: tag.id } },
+  };
+
+  const [total, records] = await prisma.$transaction([
+    prisma.article.count({ where }),
+    prisma.article.findMany({
+      where,
+      include: baseInclude,
+      orderBy: [{ publishedAt: 'desc' }],
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+  ]);
+
+  return {
+    tag: { id: tag.id, name: tag.name, slug: tag.slug },
+    items: records.map(toPublicArticle),
+    total,
+  };
 };
 
 // เพิ่มจำนวนวิวให้บทความที่เผยแพร่

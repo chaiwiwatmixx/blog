@@ -4,12 +4,16 @@ import {
   featuredQuerySchema,
   latestQuerySchema,
   popularQuerySchema,
+  categoryArticlesQuerySchema,
+  tagArticlesQuerySchema,
   publicListArticlesSchema,
   relatedQuerySchema,
   searchQuerySchema,
   slugParamsSchema,
 } from '../validators/public.js';
 import {
+  getArticlesByCategorySlug,
+  getArticlesByTagSlug,
   getArticleBySlug,
   getFeaturedArticles,
   getLatestArticles,
@@ -19,6 +23,8 @@ import {
   incrementViews,
 } from '../services/publicService.js';
 import { searchArticles } from '../services/searchService.js';
+import { findAll as findAllCategories } from '../services/categoryService.js';
+import { findAll as findAllTags } from '../services/tagService.js';
 
 // Controller สำหรับ Public API (บทความ + การค้นหา)
 type AsyncHandler = (req: Request, res: Response, next: NextFunction) => Promise<void>;
@@ -125,6 +131,70 @@ export const searchArticlesHandler: AsyncHandler = async (req, res, next) => {
     const { q, page, limit } = searchQuerySchema.parse(req.query);
     const { items, total } = await searchArticles(q, page, limit);
     sendSuccess(res, items, { page, limit, total, query: q });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /public/categories
+export const listPublicCategoriesHandler: AsyncHandler = async (_req, res, next) => {
+  try {
+    const categories = await findAllCategories();
+    sendSuccess(res, categories);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /public/categories/:slug/articles
+export const listArticlesByCategoryHandler: AsyncHandler = async (req, res, next) => {
+  try {
+    const { slug } = slugParamsSchema.parse(req.params);
+    const { page, limit } = categoryArticlesQuerySchema.parse(req.query);
+    const result = await getArticlesByCategorySlug(slug, page, limit);
+
+    if (!result) {
+      sendError(res, 'CATEGORY_NOT_FOUND', 'ไม่พบหมวดหมู่', 404);
+      return;
+    }
+
+    sendSuccess(res, { category: result.category, articles: result.items }, {
+      page,
+      limit,
+      total: result.total,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /public/tags
+export const listPublicTagsHandler: AsyncHandler = async (_req, res, next) => {
+  try {
+    const tags = await findAllTags();
+    sendSuccess(res, tags);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /public/tags/:slug/articles
+export const listArticlesByTagHandler: AsyncHandler = async (req, res, next) => {
+  try {
+    const { slug } = slugParamsSchema.parse(req.params);
+    const { page, limit } = tagArticlesQuerySchema.parse(req.query);
+    const result = await getArticlesByTagSlug(slug, page, limit);
+
+    if (!result) {
+      sendError(res, 'TAG_NOT_FOUND', 'ไม่พบแท็ก', 404);
+      return;
+    }
+
+    sendSuccess(res, { tag: result.tag, articles: result.items }, {
+      page,
+      limit,
+      total: result.total,
+    });
   } catch (error) {
     next(error);
   }

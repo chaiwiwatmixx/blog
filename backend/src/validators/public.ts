@@ -38,6 +38,17 @@ export const searchQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(10),
 });
 
+// Schema สำหรับดึงบทความตามหมวดหมู่/แท็ก
+export const categoryArticlesQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(10),
+});
+
+export const tagArticlesQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(10),
+});
+
 export type PublicListArticlesQuery = z.infer<typeof publicListArticlesSchema>;
 export type SlugParams = z.infer<typeof slugParamsSchema>;
 export type RelatedQuery = z.infer<typeof relatedQuerySchema>;
@@ -45,3 +56,5 @@ export type FeaturedQuery = z.infer<typeof featuredQuerySchema>;
 export type LatestQuery = z.infer<typeof latestQuerySchema>;
 export type PopularQuery = z.infer<typeof popularQuerySchema>;
 export type SearchQuery = z.infer<typeof searchQuerySchema>;
+export type CategoryArticlesQuery = z.infer<typeof categoryArticlesQuerySchema>;
+export type TagArticlesQuery = z.infer<typeof tagArticlesQuerySchema>;

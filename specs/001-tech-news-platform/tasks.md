@@ -220,13 +220,13 @@
 
 ### 6.3 Category & Tag Public API
 
-- [ ] T061 [API] เพิ่ม public category endpoints ใน publicController.ts
-  - GET /public/categories
-  - GET /public/categories/:slug/articles
-- [ ] T062 [API] เพิ่ม public tag endpoints ใน publicController.ts
-  - GET /public/tags
-  - GET /public/tags/:slug/articles
-- [ ] T063 [API] ลงทะเบียน public routes ใน routes/index.ts
+- [x] T061 [API] เพิ่ม public category endpoints ใน publicController.ts
+   - GET /public/categories
+   - GET /public/categories/:slug/articles
+- [x] T062 [API] เพิ่ม public tag endpoints ใน publicController.ts
+   - GET /public/tags
+   - GET /public/tags/:slug/articles
+- [x] T063 [API] ลงทะเบียน public routes ใน routes/index.ts
 
 **Checkpoint**: ทดสอบ Public API ผ่าน cURL ได้
 
