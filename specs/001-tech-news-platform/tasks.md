@@ -238,25 +238,25 @@
 
 ### 7.1 Next.js Configuration
 
-- [ ] T064 [FE] สร้าง frontend/next.config.js พร้อม image domains config
-- [ ] T065 [P] [FE] สร้าง frontend/tailwind.config.js
-- [ ] T066 [P] [FE] สร้าง frontend/app/globals.css พร้อม Tailwind imports
-- [ ] T067 [FE] สร้าง frontend/app/layout.tsx (root layout)
+- [x] T064 [FE] สร้าง frontend/next.config.js พร้อม image domains config
+- [x] T065 [P] [FE] สร้าง frontend/tailwind.config.js
+- [x] T066 [P] [FE] สร้าง frontend/app/globals.css พร้อม Tailwind imports
+- [x] T067 [FE] สร้าง frontend/app/layout.tsx (root layout)
 
 ### 7.2 API Client & Utilities
 
-- [ ] T068 [FE] สร้าง frontend/lib/api.ts (Axios instance)
-- [ ] T069 [P] [FE] สร้าง frontend/lib/utils.ts (utility functions)
-- [ ] T070 [P] [FE] สร้าง frontend/lib/constants.ts
-- [ ] T071 [FE] สร้าง frontend/types/index.ts (TypeScript types)
+- [x] T068 [FE] สร้าง frontend/lib/api.ts (Axios instance)
+- [x] T069 [P] [FE] สร้าง frontend/lib/utils.ts (utility functions)
+- [x] T070 [P] [FE] สร้าง frontend/lib/constants.ts
+- [x] T071 [FE] สร้าง frontend/types/index.ts (TypeScript types)
 
 ### 7.3 UI Components
 
-- [ ] T072 [P] [FE] สร้าง frontend/components/ui/Button.tsx
-- [ ] T073 [P] [FE] สร้าง frontend/components/ui/Input.tsx
-- [ ] T074 [P] [FE] สร้าง frontend/components/ui/Card.tsx
-- [ ] T075 [P] [FE] สร้าง frontend/components/ui/Skeleton.tsx
-- [ ] T076 [P] [FE] สร้าง frontend/components/ui/Pagination.tsx
+- [x] T072 [P] [FE] สร้าง frontend/components/ui/Button.tsx
+- [x] T073 [P] [FE] สร้าง frontend/components/ui/Input.tsx
+- [x] T074 [P] [FE] สร้าง frontend/components/ui/Card.tsx
+- [x] T075 [P] [FE] สร้าง frontend/components/ui/Skeleton.tsx
+- [x] T076 [P] [FE] สร้าง frontend/components/ui/Pagination.tsx
 
 **Checkpoint**: Frontend dev server รันได้ที่ port 3000
 
