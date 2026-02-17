@@ -270,22 +270,22 @@
 
 ### 8.1 Layout Components
 
-- [ ] T077 [FE] สร้าง frontend/components/news/Header.tsx (Logo, Nav, Search)
-- [ ] T078 [P] [FE] สร้าง frontend/components/news/Footer.tsx
-- [ ] T079 [FE] สร้าง frontend/app/(public)/layout.tsx
+- [x] T077 [FE] สร้าง frontend/components/news/Header.tsx (Logo, Nav, Search)
+- [x] T078 [P] [FE] สร้าง frontend/components/news/Footer.tsx
+- [x] T079 [FE] สร้าง frontend/app/(public)/layout.tsx
 
 ### 8.2 Article Components
 
-- [ ] T080 [P] [FE] สร้าง frontend/components/news/ArticleCard.tsx
-- [ ] T081 [P] [FE] สร้าง frontend/components/news/ArticleGrid.tsx
-- [ ] T082 [P] [FE] สร้าง frontend/components/news/ArticleContent.tsx (render HTML)
-- [ ] T083 [P] [FE] สร้าง frontend/components/news/YouTubeEmbed.tsx
-- [ ] T084 [P] [FE] สร้าง frontend/components/news/RelatedArticles.tsx
-- [ ] T085 [P] [FE] สร้าง frontend/components/news/Breadcrumb.tsx
+- [x] T080 [P] [FE] สร้าง frontend/components/news/ArticleCard.tsx
+- [x] T081 [P] [FE] สร้าง frontend/components/news/ArticleGrid.tsx
+- [x] T082 [P] [FE] สร้าง frontend/components/news/ArticleContent.tsx (render HTML)
+- [x] T083 [P] [FE] สร้าง frontend/components/news/YouTubeEmbed.tsx
+- [x] T084 [P] [FE] สร้าง frontend/components/news/RelatedArticles.tsx
+- [x] T085 [P] [FE] สร้าง frontend/components/news/Breadcrumb.tsx
 
 ### 8.3 Homepage
 
-- [ ] T086 [FE] สร้าง frontend/app/(public)/page.tsx (Homepage)
+- [x] T086 [FE] สร้าง frontend/app/(public)/page.tsx (Homepage)
   - Hero section (featured articles)
   - Latest articles grid
   - Popular articles sidebar/section
@@ -293,18 +293,18 @@
 
 ### 8.4 Article Detail Page
 
-- [ ] T087 [FE] สร้าง frontend/app/(public)/news/[slug]/page.tsx
+- [x] T087 [FE] สร้าง frontend/app/(public)/news/[slug]/page.tsx
   - Breadcrumb
   - Article header (title, date, category, tags)
   - Featured image
   - Article content
   - YouTube video (if exists)
   - Related articles
-- [ ] T088 [FE] เพิ่ม view counter call ใน article detail page
+- [x] T088 [FE] เพิ่ม view counter call ใน article detail page
 
 ### 8.5 Article List Page
 
-- [ ] T089 [FE] สร้าง frontend/app/(public)/news/page.tsx (All articles)
+- [x] T089 [FE] สร้าง frontend/app/(public)/news/page.tsx (All articles)
 
 **Checkpoint**: User สามารถเปิดหน้าแรกและอ่านบทความได้
 
@@ -318,22 +318,22 @@
 
 ### 9.1 Search
 
-- [ ] T090 [FE] สร้าง frontend/components/news/SearchBox.tsx
-- [ ] T091 [FE] สร้าง frontend/app/(public)/search/page.tsx
+- [x] T090 [FE] สร้าง frontend/components/news/SearchBox.tsx
+- [x] T091 [FE] สร้าง frontend/app/(public)/search/page.tsx
   - Search results list
   - No results message
   - Pagination
 
 ### 9.2 Category Page
 
-- [ ] T092 [FE] สร้าง frontend/app/(public)/category/[slug]/page.tsx
+- [x] T092 [FE] สร้าง frontend/app/(public)/category/[slug]/page.tsx
   - Category title & description
   - Articles in category
   - Pagination
 
 ### 9.3 Tag Page
 
-- [ ] T093 [FE] สร้าง frontend/app/(public)/tag/[slug]/page.tsx
+- [x] T093 [FE] สร้าง frontend/app/(public)/tag/[slug]/page.tsx
   - Tag title
   - Articles with tag
   - Pagination
