@@ -23,6 +23,7 @@ export interface LoginResult {
  */
 export async function login(input: LoginInput): Promise<LoginResult> {
   try {
+    // POST /auth/login → backend ส่งคืน { success: true, data: { admin: Admin } }
     const response = await api.post<ApiResponse<{ admin: Admin }>>(
       API_ENDPOINTS.AUTH.LOGIN,
       input
@@ -79,12 +80,14 @@ export async function logout(): Promise<void> {
  */
 export async function getCurrentAdmin(): Promise<Admin | null> {
   try {
-    const response = await api.get<ApiResponse<{ admin: Admin }>>(
+    // GET /auth/me → backend ส่งคืน { success: true, data: Admin } (ไม่ใช่ { data: { admin: Admin } })
+    const response = await api.get<ApiResponse<Admin>>(
       API_ENDPOINTS.AUTH.ME
     );
 
     if (response.data.success) {
-      return response.data.data.admin;
+      // data คือ Admin object โดยตรง ไม่ต้องเข้าถึง .admin
+      return response.data.data;
     }
 
     return null;

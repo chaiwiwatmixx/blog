@@ -365,7 +365,7 @@
 
 ### 10.3 Article Management
 
-- [ ] T100 [ADMIN] สร้าง frontend/app/admin/articles/page.tsx (Article list)
+- [x] T100 [ADMIN] สร้าง frontend/app/admin/articles/page.tsx (Article list)
   - Filter by status, category
   - Search
   - Table with actions (edit, delete, publish/unpublish)
@@ -373,20 +373,20 @@
 
 ### 10.4 Article Editor
 
-- [ ] T101 [ADMIN] สร้าง frontend/components/admin/RichTextEditor.tsx (Tiptap)
-- [ ] T102 [ADMIN] สร้าง frontend/components/admin/ArticleForm.tsx
+- [x] T101 [ADMIN] สร้าง frontend/components/admin/RichTextEditor.tsx (Tiptap)
+- [x] T102 [ADMIN] สร้าง frontend/components/admin/ArticleForm.tsx
   - Title, Slug, Excerpt fields
   - Category dropdown
   - Tags multiselect
   - Image URL input with preview
   - YouTube URL input with preview
   - Rich text editor
-- [ ] T103 [ADMIN] สร้าง frontend/app/admin/articles/new/page.tsx (Create)
-- [ ] T104 [ADMIN] สร้าง frontend/app/admin/articles/[id]/edit/page.tsx (Edit)
+- [x] T103 [ADMIN] สร้าง frontend/app/admin/articles/new/page.tsx (Create)
+- [x] T104 [ADMIN] สร้าง frontend/app/admin/articles/[id]/edit/page.tsx (Edit)
 
 ### 10.5 Preview
 
-- [ ] T105 [ADMIN] สร้าง frontend/components/admin/ArticlePreview.tsx
+- [x] T105 [ADMIN] สร้าง frontend/components/admin/ArticlePreview.tsx
 
 **Checkpoint**: Admin สามารถ Login และสร้าง/แก้ไขบทความได้
 

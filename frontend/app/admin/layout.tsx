@@ -5,7 +5,7 @@
  * Layout หลักสำหรับ Admin Panel พร้อม auth check
  */
 
-import { useState, useEffect, ReactNode } from 'react';
+import { useState, useEffect, useRef, ReactNode } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { getCurrentAdmin, createInitialAuthState, AuthState } from '@/lib/auth';
 import { ROUTES } from '@/lib/constants';
@@ -33,10 +33,16 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   // Sidebar state (สำหรับ mobile)
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
+  // ใช้ ref เพื่อติดตามว่า authenticate แล้วหรือยัง
+  // ป้องกันการเรียก checkAuth ซ้ำทุกครั้งที่เปลี่ยนหน้า
+  const isAuthenticatedRef = useRef(false);
+
   // ตรวจสอบ authentication เมื่อโหลดหน้า
   useEffect(() => {
     // ข้าม auth check ถ้าเป็นหน้า login
     if (pathname === ROUTES.ADMIN.LOGIN) {
+      // reset auth state เมื่อกลับมาที่หน้า login
+      isAuthenticatedRef.current = false;
       setAuthState({
         admin: null,
         isLoading: false,
@@ -45,11 +51,21 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       return;
     }
 
+    // ถ้า authenticate แล้วในครั้งก่อน ไม่ต้องตรวจสอบซ้ำ
+    // session expiry จะถูกจัดการโดย 401 interceptor ใน api.ts
+    if (isAuthenticatedRef.current) {
+      return;
+    }
+
+    // ตั้ง loading ระหว่างตรวจสอบ auth
+    setAuthState(prev => ({ ...prev, isLoading: true }));
+
     // ตรวจสอบ authentication
     const checkAuth = async () => {
       const admin = await getCurrentAdmin();
 
       if (admin) {
+        isAuthenticatedRef.current = true;
         setAuthState({
           admin,
           isLoading: false,
