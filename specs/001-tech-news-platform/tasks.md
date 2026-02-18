@@ -400,7 +400,7 @@
 
 ### 11.1 Category Management
 
-- [ ] T106 [ADMIN] สร้าง frontend/app/admin/categories/page.tsx
+- [x] T106 [ADMIN] สร้าง frontend/app/admin/categories/page.tsx
   - Create form
   - Category list table
   - Edit/Delete actions
@@ -408,7 +408,7 @@
 
 ### 11.2 Tag Management
 
-- [ ] T107 [ADMIN] สร้าง frontend/app/admin/tags/page.tsx
+- [x] T107 [ADMIN] สร้าง frontend/app/admin/tags/page.tsx
   - Create form
   - Tag list table
   - Edit/Delete actions
