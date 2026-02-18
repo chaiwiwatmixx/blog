@@ -350,15 +350,15 @@
 
 ### 10.1 Admin Auth
 
-- [ ] T094 [ADMIN] สร้าง frontend/app/admin/login/page.tsx (Login form)
-- [ ] T095 [ADMIN] สร้าง frontend/lib/auth.ts (auth helpers)
-- [ ] T096 [ADMIN] สร้าง frontend/app/admin/layout.tsx (auth check + sidebar)
-- [ ] T097 [P] [ADMIN] สร้าง frontend/components/admin/Sidebar.tsx
-- [ ] T098 [P] [ADMIN] สร้าง frontend/components/admin/Header.tsx
+- [x] T094 [ADMIN] สร้าง frontend/app/admin/login/page.tsx (Login form)
+- [x] T095 [ADMIN] สร้าง frontend/lib/auth.ts (auth helpers)
+- [x] T096 [ADMIN] สร้าง frontend/app/admin/layout.tsx (auth check + sidebar)
+- [x] T097 [P] [ADMIN] สร้าง frontend/components/admin/Sidebar.tsx
+- [x] T098 [P] [ADMIN] สร้าง frontend/components/admin/Header.tsx
 
 ### 10.2 Dashboard
 
-- [ ] T099 [ADMIN] สร้าง frontend/app/admin/page.tsx (Dashboard)
+- [x] T099 [ADMIN] สร้าง frontend/app/admin/page.tsx (Dashboard)
   - Statistics cards (total articles, views, categories, tags)
   - Recent articles list
   - Quick actions

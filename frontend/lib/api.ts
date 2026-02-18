@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // ค่า base URL ของ API ดึงจาก ENV ถ้าไม่มีก็ fallback เป็น localhost
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
