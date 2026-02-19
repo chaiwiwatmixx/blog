@@ -1,7 +1,7 @@
 import type { Article, Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { slugify } from '../utils/slug.js';
-import { sanitizeHtml } from '../utils/sanitize.js';
+import { sanitizeHtml, sanitizePlainText } from '../utils/sanitize.js';
 
 export type ArticleWithRelations = Article & {
   category?: { id: string; name: string; slug: string };
@@ -75,13 +75,16 @@ export const create = async (
   authorId: string,
 ): Promise<ArticleWithRelations> => {
   const uniqueSlug = await generateUniqueSlug(data.slug ?? data.title);
+  // Sanitize content และ plain text fields เพื่อป้องกัน XSS
+  const sanitizedTitle = sanitizePlainText(data.title);
+  const sanitizedExcerpt = sanitizePlainText(data.excerpt);
   const sanitizedContent = sanitizeHtml(data.content);
 
   const created = await prisma.article.create({
     data: {
-      title: data.title,
+      title: sanitizedTitle,
       slug: uniqueSlug,
-      excerpt: data.excerpt,
+      excerpt: sanitizedExcerpt,
       content: sanitizedContent,
       categoryId: data.categoryId,
       authorId,
@@ -137,8 +140,8 @@ export const update = async (
         : undefined;
 
   const updateData: Prisma.ArticleUpdateInput = {
-    ...(data.title !== undefined ? { title: data.title } : {}),
-    ...(data.excerpt !== undefined ? { excerpt: data.excerpt } : {}),
+    ...(data.title !== undefined ? { title: sanitizePlainText(data.title) } : {}),
+    ...(data.excerpt !== undefined ? { excerpt: sanitizePlainText(data.excerpt) } : {}),
     ...(data.content !== undefined ? { content: sanitizeHtml(data.content) } : {}),
     ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl } : {}),
     ...(data.videoUrl !== undefined ? { videoUrl: data.videoUrl } : {}),

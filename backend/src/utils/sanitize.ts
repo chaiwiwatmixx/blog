@@ -21,9 +21,24 @@ const ALLOWED_TAGS = [
 
 const ALLOWED_ATTR = ['href', 'target', 'rel'];
 
+/**
+ * Sanitize HTML content สำหรับ article body
+ * อนุญาต tags และ attributes ที่จำเป็นสำหรับ rich text
+ */
 export const sanitizeHtml = (content: string): string => {
   return DOMPurify.sanitize(content, {
     ALLOWED_TAGS,
     ALLOWED_ATTR,
   });
+};
+
+/**
+ * Sanitize plain text fields (title, excerpt)
+ * ลบ HTML tags ทั้งหมดและ escape special characters
+ * ป้องกัน XSS ใน fields ที่ไม่ควรมี HTML
+ */
+export const sanitizePlainText = (text: string): string => {
+  // ลบ HTML tags ทั้งหมด
+  const stripped = DOMPurify.sanitize(text, { ALLOWED_TAGS: [] });
+  return stripped.trim();
 };

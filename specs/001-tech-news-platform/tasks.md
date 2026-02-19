@@ -479,15 +479,15 @@
 
 ### 14.1 Backend Security
 
-- [ ] T127 [SEC] เพิ่ม Helmet middleware ใน backend/src/app.ts
-- [ ] T128 [SEC] Configure CORS properly ใน backend/src/app.ts
-- [ ] T129 [SEC] เพิ่ม Content Security Policy headers
-- [ ] T130 [SEC] ตรวจสอบ input sanitization ใน articleService.ts
+- [x] T127 [SEC] เพิ่ม Helmet middleware ใน backend/src/app.ts
+- [x] T128 [SEC] Configure CORS properly ใน backend/src/app.ts
+- [x] T129 [SEC] เพิ่ม Content Security Policy headers
+- [x] T130 [SEC] ตรวจสอบ input sanitization ใน articleService.ts
 
 ### 14.2 Frontend Security
 
-- [ ] T131 [SEC] ตรวจสอบว่าไม่ใช้ dangerouslySetInnerHTML โดยไม่ sanitize
-- [ ] T132 [SEC] ตรวจสอบว่า JWT เก็บใน httpOnly cookie (ไม่ใช่ localStorage)
+- [x] T131 [SEC] ตรวจสอบว่าไม่ใช้ dangerouslySetInnerHTML โดยไม่ sanitize
+- [x] T132 [SEC] ตรวจสอบว่า JWT เก็บใน httpOnly cookie (ไม่ใช่ localStorage)
 
 **Checkpoint**: Security headers ครบถ้วน
 
