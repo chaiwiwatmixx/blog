@@ -3,6 +3,7 @@ import { create, findById, list, publish, remove, unpublish, update } from '../s
 import type { AuthenticatedRequest } from '../middlewares/auth.js';
 import { articleIdSchema, createArticleSchema, listArticlesSchema, updateArticleSchema } from '../validators/article.js';
 import { sendError, sendSuccess } from '../utils/response.js';
+import { logAdminAction } from '../utils/logger.js';
 
 // Controller สำหรับจัดการบทความฝั่งผู้ดูแลระบบ (CRUD + publish/unpublish)
 type AsyncHandler = (req: Request, res: Response, next: NextFunction) => Promise<void>;
@@ -59,6 +60,14 @@ export const createArticleHandler: AsyncHandler = async (req, res, next) => {
       },
       adminId,
     );
+    
+    // บันทึก log admin action
+    logAdminAction('CREATE_ARTICLE', adminId, {
+      articleId: article.id,
+      title: article.title,
+      slug: article.slug,
+    });
+    
     sendSuccess(res, article, undefined, 201);
   } catch (error) {
     next(error);
@@ -81,6 +90,16 @@ export const updateArticleHandler: AsyncHandler = async (req, res, next) => {
       return;
     }
 
+    // บันทึก log admin action
+    const authReq = req as AuthenticatedRequest;
+    const adminId = authReq.admin?.id;
+    if (adminId) {
+      logAdminAction('UPDATE_ARTICLE', adminId, {
+        articleId: id,
+        title: article.title,
+      });
+    }
+
     sendSuccess(res, article);
   } catch (error) {
     next(error);
@@ -94,6 +113,15 @@ export const deleteArticleHandler: AsyncHandler = async (req, res, next) => {
     if (!deleted) {
       sendError(res, 'ARTICLE_NOT_FOUND', 'ไม่พบบทความที่ต้องการ', 404);
       return;
+    }
+
+    // บันทึก log admin action
+    const authReq = req as AuthenticatedRequest;
+    const adminId = authReq.admin?.id;
+    if (adminId) {
+      logAdminAction('DELETE_ARTICLE', adminId, {
+        articleId: id,
+      });
     }
 
     sendSuccess(res, { id });
@@ -111,6 +139,16 @@ export const publishArticleHandler: AsyncHandler = async (req, res, next) => {
       return;
     }
 
+    // บันทึก log admin action
+    const authReq = req as AuthenticatedRequest;
+    const adminId = authReq.admin?.id;
+    if (adminId) {
+      logAdminAction('PUBLISH_ARTICLE', adminId, {
+        articleId: id,
+        title: article.title,
+      });
+    }
+
     sendSuccess(res, article);
   } catch (error) {
     next(error);
@@ -124,6 +162,16 @@ export const unpublishArticleHandler: AsyncHandler = async (req, res, next) => {
     if (!article) {
       sendError(res, 'ARTICLE_NOT_FOUND', 'ไม่พบบทความที่ต้องการ', 404);
       return;
+    }
+
+    // บันทึก log admin action
+    const authReq = req as AuthenticatedRequest;
+    const adminId = authReq.admin?.id;
+    if (adminId) {
+      logAdminAction('UNPUBLISH_ARTICLE', adminId, {
+        articleId: id,
+        title: article.title,
+      });
     }
 
     sendSuccess(res, article);

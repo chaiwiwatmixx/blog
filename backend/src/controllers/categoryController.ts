@@ -2,6 +2,8 @@ import type { NextFunction, Request, Response } from 'express';
 import { sendError, sendSuccess } from '../utils/response.js';
 import { categoryIdSchema, createCategorySchema, updateCategorySchema } from '../validators/category.js';
 import { create, findAll, remove, update } from '../services/categoryService.js';
+import { logAdminAction } from '../utils/logger.js';
+import type { AuthenticatedRequest } from '../middlewares/auth.js';
 
 // Controller สำหรับจัดการหมวดหมู่บทความ (Admin)
 type AsyncHandler = (req: Request, res: Response, next: NextFunction) => Promise<void>;
@@ -19,6 +21,18 @@ export const createCategoryHandler: AsyncHandler = async (req, res, next) => {
   try {
     const payload = createCategorySchema.parse(req.body);
     const category = await create(payload);
+    
+    // บันทึก log admin action
+    const authReq = req as AuthenticatedRequest;
+    const adminId = authReq.admin?.id;
+    if (adminId) {
+      logAdminAction('CREATE_CATEGORY', adminId, {
+        categoryId: category.id,
+        name: category.name,
+        slug: category.slug,
+      });
+    }
+    
     sendSuccess(res, category, undefined, 201);
   } catch (error) {
     next(error);
@@ -34,6 +48,16 @@ export const updateCategoryHandler: AsyncHandler = async (req, res, next) => {
     if (!category) {
       sendError(res, 'CATEGORY_NOT_FOUND', 'ไม่พบหมวดหมู่', 404);
       return;
+    }
+
+    // บันทึก log admin action
+    const authReq = req as AuthenticatedRequest;
+    const adminId = authReq.admin?.id;
+    if (adminId) {
+      logAdminAction('UPDATE_CATEGORY', adminId, {
+        categoryId: id,
+        name: category.name,
+      });
     }
 
     sendSuccess(res, category);
@@ -57,6 +81,16 @@ export const deleteCategoryHandler: AsyncHandler = async (req, res, next) => {
         articles: result.category._count.articles,
       });
       return;
+    }
+
+    // บันทึก log admin action
+    const authReq = req as AuthenticatedRequest;
+    const adminId = authReq.admin?.id;
+    if (adminId) {
+      logAdminAction('DELETE_CATEGORY', adminId, {
+        categoryId: id,
+        name: result.category.name,
+      });
     }
 
     sendSuccess(res, { id: result.category.id });

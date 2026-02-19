@@ -34,7 +34,7 @@ const nextConfig = {
     return [
       {
         // Apply cache headers ให้ static assets
-        source: '/:path(.*\\.(jpg|jpeg|png|gif|ico|svg|webp|avif))',
+        source: '/:path(.*\\.(?:jpg|jpeg|png|gif|ico|svg|webp|avif))',
         headers: [
           {
             key: 'Cache-Control',

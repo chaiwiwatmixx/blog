@@ -537,15 +537,15 @@
 
 ### 16.3 Logging
 
-- [ ] T148 [API] ตั้งค่า pino logger ใน backend/src/utils/logger.ts
-- [ ] T149 [API] เพิ่ม request logging middleware
-- [ ] T150 [API] เพิ่ม structured logging สำหรับ admin actions
+- [x] T148 [API] ตั้งค่า pino logger ใน backend/src/utils/logger.ts
+- [x] T149 [API] เพิ่ม request logging middleware
+- [x] T150 [API] เพิ่ม structured logging สำหรับ admin actions
 
 ### 16.4 Documentation
 
-- [ ] T151 [P] สร้าง backend/README.md
-- [ ] T152 [P] สร้าง frontend/README.md
-- [ ] T153 ทดสอบตาม quickstart.md และแก้ไขถ้าจำเป็น
+- [x] T151 [P] สร้าง backend/README.md
+- [x] T152 [P] สร้าง frontend/README.md
+- [x] T153 ทดสอบตาม quickstart.md และแก้ไขถ้าจำเป็น
 
 **Checkpoint**: Production ready!
 
