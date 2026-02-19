@@ -1,10 +1,14 @@
 # System Specification: TechNews Platform
-## ระบบเว็บข่าว/บทความเทคโนโลยี
+## ระบบเว็บข่าว/บทความเทคโนโลยี + Online Course
 
 **Feature Branch**: `001-tech-news-platform`  
 **Created**: 2026-02-14  
+**Last Updated**: 2026-02-20  
 **Status**: Draft  
 **Constitution**: `.specify/memory/constitution.md`
+
+> **Changelog (2026-02-20)**: เพิ่ม Module 8 — Online Course (Simple Display Only)  
+> เพิ่ม: Roles, Admin CRUD, Section/Lesson, หน้า List/Detail, Search/Filter, Related Course, SEO (`/courses/{slug}`), Data Model, MVP Checklist
 
 ---
 
@@ -22,7 +26,7 @@
 
 | รายการ | รายละเอียด |
 |--------|-------------|
-| **ประเภทเว็บ** | เว็บข่าว/บทความเทคโนโลยี |
+| **ประเภทเว็บ** | เว็บข่าว/บทความเทคโนโลยี + คอร์สเรียนออนไลน์ (Simple Display) |
 | **ผู้ใช้งาน** | Admin (จัดการเนื้อหา), User (อ่านเนื้อหา) |
 | **ระบบสมาชิก** | ไม่มี (User ไม่ต้องลงทะเบียน) |
 | **ภาษา** | ไทย (รองรับขยายเป็น Multi-language ในอนาคต) |
@@ -49,6 +53,9 @@
 | **Category Management** | จัดการหมวดหมู่ (สร้าง, แก้ไข, ลบ) |
 | **Tag Management** | จัดการ Tags (สร้าง, แก้ไข, ลบ) |
 | **View Analytics** | ดูสถิติการเข้าชม |
+| **Course CRUD** | สร้าง, แก้ไข, ลบ คอร์สเรียน |
+| **Course Publish/Unpublish** | เผยแพร่และยกเลิกการเผยแพร่คอร์ส |
+| **Section/Lesson Management** | จัดการ Section และ Lesson ของคอร์ส |
 
 ### 2.2 User (ผู้อ่านทั่วไป)
 
@@ -60,6 +67,9 @@
 | **Browse Tags** | เรียกดูบทความตาม Tags |
 | **Search** | ค้นหาบทความ |
 | **View Recommendations** | ดูบทความแนะนำ |
+| **View Courses** | ดูรายการคอร์สที่เผยแพร่แล้ว |
+| **View Course Detail** | ดูรายละเอียดคอร์ส รวม Curriculum |
+| **Search Courses** | ค้นหาคอร์สจากชื่อ / กรองตาม Level |
 
 ### 2.3 Permission Matrix
 
@@ -70,10 +80,15 @@
 | ค้นหาบทความ | ✅ | ✅ |
 | ดูหมวดหมู่ | ✅ | ✅ |
 | ดูบทความแนะนำ | ✅ | ✅ |
+| ดูรายการคอร์ส | ✅ | ✅ |
+| ดูรายละเอียดคอร์ส | ✅ | ✅ |
+| ค้นหาคอร์ส | ✅ | ✅ |
 | เข้าสู่ระบบ Admin | ✅ | ❌ |
 | สร้าง/แก้ไข/ลบบทความ | ✅ | ❌ |
 | จัดการหมวดหมู่ | ✅ | ❌ |
 | จัดการ Tags | ✅ | ❌ |
+| สร้าง/แก้ไข/ลบ Course | ✅ | ❌ |
+| จัดการ Section/Lesson | ✅ | ❌ |
 | ดู Dashboard | ✅ | ❌ |
 
 ---
@@ -167,6 +182,7 @@
   - **Media**: Insert image URL, Embed YouTube video
 - **FR-EDITOR-003**: Editor ต้องแสดง Preview แบบ Real-time
 - **FR-EDITOR-004**: ระบบต้อง Sanitize HTML content ก่อนบันทึก (ป้องกัน XSS)
+- **FR-EDITOR-005**: Rich Text Editor ต้องใช้งานได้กับ Course Full Description และ Instructor Bio เช่นเดียวกับ Article Content
 
 ### 3.6 Search (ระบบค้นหา)
 
@@ -192,6 +208,40 @@
   3. ยอดเข้าชม (สูงกว่า)
 - **FR-REC-006**: หน้าแรกต้องแสดง "บทความยอดนิยม" (Top viewed articles)
 - **FR-REC-007**: หน้าแรกต้องแสดง "บทความล่าสุด" (Latest articles)
+
+### 3.8 Course Management — Admin (การจัดการคอร์ส) [Added]
+
+#### 3.8.1 Create / Edit / Delete Course
+
+- **FR-COURSE-001**: Admin ต้องสามารถสร้างคอร์สใหม่ได้
+- **FR-COURSE-002**: ฟอร์มคอร์สต้องมีฟิลด์:
+  - **ข้อมูลพื้นฐาน**: Course Title (required, 1-200 chars), Slug (auto-generate, แก้ไขได้), Short Description (required, 1-500 chars), Full Description (required, Rich Text), Cover Image URL (required)
+  - **รายละเอียดคอร์ส**: ราคา (0 = ฟรี), รูปแบบการเรียน (Online / Video / Workshop), ระยะเวลารวม (ชั่วโมง), ระดับความยาก (Beginner / Intermediate / Advanced), ภาษาในการสอน
+  - **เนื้อหาเพิ่มเติม**: สิ่งที่เรียน (What You Will Learn) — bullet list เพิ่ม/ลบ item ได้, กลุ่มเป้าหมาย (Target Audience) — bullet list, สิ่งที่ต้องมีก่อนเรียน (Prerequisites) — bullet list
+  - **Instructor**: ชื่อผู้สอน, Bio (Rich Text), รูป Instructor
+  - **Status**: Draft / Published, **Sort Order**: ลำดับการแสดงผล
+- **FR-COURSE-003**: ระบบต้อง Validate Slug เป็น lowercase kebab-case และไม่ซ้ำกัน
+- **FR-COURSE-004**: Admin ต้องสามารถแก้ไขข้อมูลคอร์สได้
+- **FR-COURSE-005**: Admin ต้องสามารถลบคอร์สได้ (Soft Delete / Archive)
+- **FR-COURSE-006**: Admin ต้องสามารถเปลี่ยนสถานะ Draft ↔ Published ได้
+- **FR-COURSE-007**: Admin ต้องสามารถจัดลำดับการแสดงผล (Sort Order) ได้
+
+#### 3.8.2 Section & Lesson Management
+
+- **FR-COURSE-008**: Admin ต้องสามารถเพิ่ม Section ในคอร์สได้ โดยมี: Section Title (required), Sort Order
+- **FR-COURSE-009**: Admin ต้องสามารถเพิ่ม Lesson ในแต่ละ Section ได้ โดยมี: Lesson Title (required), ระยะเวลา (นาที), คำอธิบายสั้นๆ (optional), Sort Order
+- **FR-COURSE-010**: Admin ต้องสามารถแก้ไขและลบ Section/Lesson ได้
+- **FR-COURSE-011**: ระบบต้อง auto-update จำนวนบทเรียนรวมเมื่อ Lesson เปลี่ยนแปลง
+
+### 3.9 Course Public Access (การเข้าถึงคอร์สสำหรับ User) [Added]
+
+- **FR-COURSE-012**: User ต้องสามารถดูรายการคอร์สที่ Published ได้
+- **FR-COURSE-013**: User ต้องสามารถดูรายละเอียดคอร์สแต่ละรายการได้
+- **FR-COURSE-014**: User ต้องสามารถค้นหาคอร์สจากชื่อได้
+- **FR-COURSE-015**: User ต้องสามารถกรองคอร์สตาม Level (Beginner / Intermediate / Advanced)
+- **FR-COURSE-016**: User ต้องสามารถกรองคอร์สฟรี / เสียเงินได้
+- **FR-COURSE-017**: ระบบต้องแสดง Related Courses ในหน้า Course Detail: ระดับเดียวกัน (Primary), คอร์สล่าสุด (Secondary), แสดง 3-4 รายการ
+- **FR-COURSE-018**: ไม่มีระบบสมัครเรียน ชำระเงิน หรือ User Login สำหรับคอร์ส
 
 ---
 
@@ -257,6 +307,35 @@
 | **Suggestions** | ลิงก์ไปยังหน้าแรก, หน้าค้นหา |
 | **Popular Articles** | แนะนำบทความยอดนิยม |
 
+#### 4.1.7 Course List Page (หน้ารายการคอร์ส) [Added]
+
+URL: `/courses`
+
+| Element | Description |
+|---------|-------------|
+| **Page Title** | "คอร์สเรียนออนไลน์" |
+| **Search Box** | ค้นหาคอร์สจากชื่อ |
+| **Filter Options** | กรองตาม Level (Beginner/Intermediate/Advanced), ฟรี/เสียเงิน |
+| **Course Cards** | Cover Image, ชื่อคอร์ส, ราคา, ระยะเวลา, ระดับ, ปุ่ม "ดูรายละเอียด" |
+| **Pagination** | รองรับการแบ่งหน้า |
+
+#### 4.1.8 Course Detail Page (หน้ารายละเอียดคอร์ส) [Added]
+
+URL: `/courses/{slug}`
+
+| Element | Description |
+|---------|-------------|
+| **Cover Image** | รูปหน้าปกคอร์ส |
+| **Course Title** | ชื่อคอร์ส |
+| **ราคา** | แสดงราคา (หรือ "ฟรี" ถ้า price = 0) |
+| **Instructor Info** | ชื่อ, Bio, รูปผู้สอน |
+| **Short Description** | บทสรุปคอร์ส |
+| **What You Will Learn** | รายการสิ่งที่ได้เรียน (bullet list) |
+| **Curriculum** | Section + Lesson พร้อมระยะเวลาแต่ละ Lesson |
+| **Target Audience** | กลุ่มเป้าหมาย (bullet list) |
+| **Prerequisites** | สิ่งที่ต้องมีก่อนเรียน |
+| **Related Courses** | คอร์สแนะนำ 3-4 รายการ |
+
 ### 4.2 Admin Pages (หน้าสำหรับ Admin)
 
 #### 4.2.1 Login Page
@@ -311,6 +390,29 @@
 | **Tag List** | Name, Slug, Article Count, Actions |
 | **Edit/Delete Actions** | Inline edit หรือ Modal |
 
+#### 4.2.7 Course Management Page [Added]
+
+| Element | Description |
+|---------|-------------|
+| **Create Button** | ปุ่มสร้างคอร์สใหม่ |
+| **Filter/Search** | กรอง Status, Level, ค้นหาชื่อคอร์ส |
+| **Course Table** | Title, Level, Status, Price, Sort Order, Actions |
+| **Sort Order Control** | ปรับลำดับการแสดงผล |
+
+#### 4.2.8 Course Editor Page [Added]
+
+| Element | Description |
+|---------|-------------|
+| **Basic Info Form** | Title, Slug, Short Description, Cover Image URL |
+| **Rich Text Editor** | สำหรับ Full Description และ Instructor Bio |
+| **Course Details** | ราคา, Level, รูปแบบการเรียน, ระยะเวลา, ภาษา |
+| **Learn Items** | เพิ่ม/ลบ bullet item สิ่งที่เรียน |
+| **Target Audience** | เพิ่ม/ลบ bullet item กลุ่มเป้าหมาย |
+| **Prerequisites** | เพิ่ม/ลบ bullet item สิ่งที่ต้องมีก่อนเรียน |
+| **Instructor Form** | ชื่อ, Bio (Rich Text), รูปผู้สอน |
+| **Curriculum Builder** | เพิ่ม/แก้ไข/ลบ Section + Lesson พร้อม Sort Order |
+| **Action Buttons** | Save Draft, Publish, Cancel |
+
 ---
 
 ## 5. Media Handling (การจัดการสื่อ)
@@ -345,6 +447,7 @@
 - **SEO-URL-003**: ทุก Tag URL ต้องใช้ Slug: `/tag/{slug}`
 - **SEO-URL-004**: URL ต้องเป็น lowercase และ kebab-case เท่านั้น
 - **SEO-URL-005**: ห้ามใช้ Query params สำหรับ Content identification
+- **SEO-URL-006**: ทุก Course URL ต้องใช้ Slug: `/courses/{slug}` [Added]
 
 ### 6.2 Meta Tags
 
@@ -355,12 +458,14 @@
 - **SEO-META-004**: ทุกหน้าบทความต้องมี Twitter Card tags:
   - `twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`
 - **SEO-META-005**: ทุกหน้าต้องมี Canonical URL
+- **SEO-META-006**: ทุกหน้า Course Detail ต้องมี `<title>`, `<meta name="description">`, Open Graph tags (`og:title`, `og:description`, `og:image`, `og:url`) [Added]
 
 ### 6.3 Structured Data
 
 - **SEO-SD-001**: หน้าบทความต้องมี JSON-LD Schema type `NewsArticle`
 - **SEO-SD-002**: หน้าแรกต้องมี JSON-LD Schema type `WebSite` พร้อม SearchAction
 - **SEO-SD-003**: Breadcrumb ต้องมี JSON-LD Schema type `BreadcrumbList`
+- **SEO-SD-004**: หน้า Course Detail ควรมี JSON-LD Schema type `Course` (optional แต่แนะนำสำหรับ SEO จริงจัง) [Added]
 
 ### 6.4 Sitemap & Robots
 
@@ -368,6 +473,7 @@
 - **SEO-SITE-002**: Sitemap ต้องอัปเดตทุกครั้งที่มีการเผยแพร่/แก้ไขบทความ
 - **SEO-SITE-003**: ระบบต้องมี `robots.txt` ที่กำหนด rules อย่างถูกต้อง
 - **SEO-SITE-004**: Admin pages ต้องถูก block จาก robots
+- **SEO-SITE-005**: Sitemap ต้องครอบคลุม URL ของ Course ที่ Published ทั้งหมด [Added]
 
 ### 6.5 Performance for SEO
 
@@ -526,6 +632,54 @@ Admin ต้องการเข้าสู่ระบบเพื่อจ�
 
 ---
 
+### User Story 7 - ดูรายการและรายละเอียดคอร์ส (Priority: P1) [Added]
+
+ผู้ใช้ต้องการหาและดูรายละเอียดคอร์สเรียนที่สนใจ
+
+**Why this priority**: เป็น Core feature ของ Course Module
+
+**Independent Test**: เปิดหน้า Course List และคลิกดูรายละเอียดคอร์สได้
+
+**Acceptance Scenarios**:
+
+1. **Given** ผู้ใช้เปิดหน้า `/courses`, **When** ดูรายการคอร์ส, **Then** เห็นเฉพาะคอร์สที่ Published พร้อม Cover, ชื่อ, ราคา, ระดับ
+2. **Given** ผู้ใช้อยู่ในหน้า Course List, **When** คลิก "ดูรายละเอียด", **Then** เห็นหน้า Detail พร้อม Curriculum และ Instructor info
+3. **Given** ผู้ใช้อยู่ในหน้า Course Detail, **When** เลื่อนดูจนจบ, **Then** เห็น Related Courses 3-4 รายการ
+
+---
+
+### User Story 8 - ค้นหาและกรองคอร์ส (Priority: P2) [Added]
+
+ผู้ใช้ต้องการค้นหาคอร์สตามชื่อหรือกรองตามระดับ
+
+**Why this priority**: ช่วยให้ผู้ใช้เข้าถึงคอร์สที่ตรงกับความต้องการ
+
+**Independent Test**: พิมพ์ keyword ในช่องค้นหา และ/หรือเลือก Filter แล้วดูผลลัพธ์
+
+**Acceptance Scenarios**:
+
+1. **Given** ผู้ใช้อยู่หน้า Course List, **When** พิมพ์ชื่อคอร์สในช่องค้นหา, **Then** รายการคอร์สกรองตาม keyword
+2. **Given** ผู้ใช้เลือก Filter "ระดับ Beginner", **When** ระบบประมวลผล, **Then** แสดงเฉพาะคอร์สระดับ Beginner
+3. **Given** ผู้ใช้เลือก Filter "ฟรี", **When** ระบบประมวลผล, **Then** แสดงเฉพาะคอร์สที่ราคา 0
+
+---
+
+### User Story 9 - Admin จัดการคอร์ส (Priority: P1) [Added]
+
+Admin ต้องการสร้างคอร์สพร้อม Section/Lesson และเผยแพร่
+
+**Why this priority**: เป็นหน้าที่หลักของ Admin ในการสร้างเนื้อหาคอร์ส
+
+**Independent Test**: Admin สร้างคอร์สใหม่ เพิ่ม Section/Lesson และกด Publish แล้วตรวจสอบบนหน้า User
+
+**Acceptance Scenarios**:
+
+1. **Given** Admin logged in, **When** กรอกข้อมูลคอร์สครบและกด Publish, **Then** คอร์สแสดงในหน้า `/courses` ทันที
+2. **Given** Admin สร้างคอร์สใหม่, **When** เพิ่ม Section และ Lesson, **Then** Curriculum แสดงผลถูกต้องในหน้า Detail
+3. **Given** Admin ต้องการซ่อนคอร์ส, **When** เปลี่ยนสถานะเป็น Draft, **Then** คอร์สหายจากหน้า User ทันที
+
+---
+
 ### Edge Cases
 
 - **EC-001**: บทความที่มี Slug ซ้ำ → ระบบต้องแจ้ง error และให้แก้ไข
@@ -534,6 +688,9 @@ Admin ต้องการเข้าสู่ระบบเพื่อจ�
 - **EC-004**: Search query ที่มี special characters → ต้อง sanitize และค้นหาได้ปกติ
 - **EC-005**: บทความที่มีเนื้อหายาวมาก → ต้อง render ได้โดยไม่กระทบ performance
 - **EC-006**: Token หมดอายุขณะ Admin ทำงาน → Redirect ไปหน้า Login พร้อม message
+- **EC-007**: Course ที่มี Slug ซ้ำ → ระบบต้องแจ้ง error และให้แก้ไข [Added]
+- **EC-008**: Course ที่ไม่มี Section/Lesson → แสดง "ยังไม่มี Curriculum" แทนไม่ crash [Added]
+- **EC-009**: Related Courses ที่ไม่มีคอร์สอื่น → ซ่อน section หรือแสดงคอร์สล่าสุดแทน [Added]
 
 ---
 
@@ -594,6 +751,79 @@ Admin ต้องการเข้าสู่ระบบเพื่อจ�
 | **createdAt** | วันที่สร้าง |
 | **updatedAt** | วันที่แก้ไขล่าสุด |
 
+> **Added (2026-02-20) — Course Module Entities**
+
+### 9.5 Course (คอร์สเรียน) [Added]
+
+| Attribute | Description |
+|-----------|-------------|
+| **id** | Unique identifier |
+| **title** | ชื่อคอร์ส (1-200 chars) |
+| **slug** | URL-friendly name (unique) |
+| **shortDescription** | บทสรุปสั้นๆ (1-500 chars) |
+| **fullDescription** | รายละเอียดเต็ม (Rich Text) |
+| **price** | ราคา (0 = ฟรี) |
+| **level** | Beginner / Intermediate / Advanced |
+| **format** | Online / Video / Workshop |
+| **totalDuration** | ระยะเวลารวม (ชั่วโมง) |
+| **coverImageUrl** | URL รูปหน้าปก |
+| **language** | ภาษาในการสอน |
+| **sortOrder** | ลำดับการแสดงผล |
+| **status** | Draft / Published |
+| **publishedAt** | วันที่เผยแพร่ |
+| **instructorId** | relation to Instructor |
+| **createdAt** | วันที่สร้าง |
+| **updatedAt** | วันที่แก้ไขล่าสุด |
+
+### 9.6 CourseSection (หัวข้อหลักของคอร์ส) [Added]
+
+| Attribute | Description |
+|-----------|-------------|
+| **id** | Unique identifier |
+| **courseId** | relation to Course |
+| **title** | ชื่อ Section |
+| **order** | ลำดับการแสดงผล |
+
+### 9.7 CourseLesson (บทเรียน) [Added]
+
+| Attribute | Description |
+|-----------|-------------|
+| **id** | Unique identifier |
+| **sectionId** | relation to CourseSection |
+| **title** | ชื่อบทเรียน |
+| **durationMinutes** | ระยะเวลา (นาที) |
+| **description** | คำอธิบายสั้นๆ (optional) |
+| **order** | ลำดับการแสดงผล |
+
+### 9.8 CourseLearnItem (สิ่งที่เรียน) [Added]
+
+| Attribute | Description |
+|-----------|-------------|
+| **id** | Unique identifier |
+| **courseId** | relation to Course |
+| **text** | ข้อความ bullet item |
+| **order** | ลำดับ |
+
+### 9.9 CourseAudience (กลุ่มเป้าหมาย) [Added]
+
+| Attribute | Description |
+|-----------|-------------|
+| **id** | Unique identifier |
+| **courseId** | relation to Course |
+| **text** | ข้อความ bullet item |
+| **order** | ลำดับ |
+
+### 9.10 Instructor (ผู้สอน) [Added]
+
+| Attribute | Description |
+|-----------|-------------|
+| **id** | Unique identifier |
+| **name** | ชื่อผู้สอน |
+| **bio** | ประวัติสั้นๆ (Rich Text) |
+| **avatarUrl** | URL รูปผู้สอน |
+| **createdAt** | วันที่สร้าง |
+| **updatedAt** | วันที่แก้ไขล่าสุด |
+
 ---
 
 ## 10. Success Criteria (เกณฑ์ความสำเร็จ)
@@ -620,6 +850,8 @@ Admin ต้องการเข้าสู่ระบบเพื่อจ�
 - ไม่มี Multi-language support ในเวอร์ชันแรก
 - Images ถูก host บน CDN ภายนอก (เช่น Cloudinary, Imgur)
 - Traffic เริ่มต้นไม่เกิน 10,000 users/day
+- Course Module เป็น Simple Display Only ไม่มีระบบ enrollment หรือ payment [Added]
+- Instructor จัดการผ่าน Admin Panel (ไม่มีระบบ login แยก) [Added]
 
 ---
 
@@ -636,3 +868,32 @@ Admin ต้องการเข้าสู่ระบบเพื่อจ�
 - Video hosting (ใช้ YouTube เท่านั้น)
 - A/B testing
 - Personalized recommendations based on user history
+- ระบบสมัครเรียนคอร์ส (Course Enrollment) [Added]
+- ระบบชำระเงิน (Payment) [Added]
+- User Login สำหรับระบบคอร์ส [Added]
+- Progress tracking ของผู้เรียน [Added]
+- Video hosting สำหรับคอร์ส (ถ้ามีวิดีโอ ใช้ YouTube embed เท่านั้น) [Added]
+
+---
+
+## 13. Course Module MVP Checklist [Added]
+
+> ✅ = ต้องมีใน MVP | ❌ = นอกขอบเขต
+
+| Feature | Status | หมายเหตุ |
+|---------|--------|----------|
+| Admin เพิ่ม/แก้ไข/ลบ Course | ✅ | FR-COURSE-001–5 |
+| Admin เปลี่ยนสถานะ Draft/Published | ✅ | FR-COURSE-006 |
+| Admin จัดลำดับ Sort Order | ✅ | FR-COURSE-007 |
+| Admin จัดการ Section + Lesson | ✅ | FR-COURSE-008–11 |
+| หน้า Course List (`/courses`) | ✅ | 4.1.7 |
+| หน้า Course Detail (`/courses/{slug}`) | ✅ | 4.1.8 |
+| Search คอร์สจากชื่อ | ✅ | FR-COURSE-014 |
+| Filter ตาม Level / ฟรี/เสียเงิน | ✅ | FR-COURSE-015–16 |
+| Related Courses (3-4 รายการ) | ✅ | FR-COURSE-017 |
+| SEO: `/courses/{slug}` + meta + OG tags | ✅ | SEO-URL-006, SEO-META-006 |
+| SEO: JSON-LD Schema `Course` | ✅ (optional) | SEO-SD-004 |
+| Sitemap ครอบคลุม Course URL | ✅ | SEO-SITE-005 |
+| ระบบสมัครเรียน | ❌ | นอกขอบเขต |
+| ระบบชำระเงิน | ❌ | นอกขอบเขต |
+| User Login สำหรับคอร์ส | ❌ | นอกขอบเขต |
