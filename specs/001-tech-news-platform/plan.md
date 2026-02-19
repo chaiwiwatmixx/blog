@@ -10,6 +10,8 @@
 
 พัฒนาเว็บไซต์ข่าวและบทความเทคโนโลยี ที่มี Admin จัดการเนื้อหา และ User (ผู้อ่านทั่วไป) สามารถอ่านบทความได้โดยไม่ต้องสมัครสมาชิก เน้น SEO ดี, โหลดเร็ว, UI ทันสมัย และโครงสร้างระดับ Production
 
+**v2 — Course Module (Display-Only)**: เพิ่ม Online Course Module สำหรับแสดงข้อมูลคอร์สเรียน Admin เพิ่ม/แก้ไข/ลบ User ดูรายละเอียด ไม่มีระบบสมัครเรียนหรือชำระเงิน
+
 **แนวทางเทคนิค**:
 - ใช้ Next.js App Router + SSR สำหรับ SEO
 - Express REST API สำหรับ Backend
@@ -33,7 +35,7 @@
 | **Project Type** | Web Application (Frontend + Backend) |
 | **Performance Goals** | LCP < 2.5s, FCP < 1.8s, TTFB < 600ms, API < 200ms |
 | **Constraints** | JS Bundle < 100KB gzipped, DB queries < 50ms |
-| **Scale/Scope** | 1,000 concurrent users, 6 public pages, 6 admin pages |
+| **Scale/Scope** | 1,000 concurrent users, 8 public pages, 10 admin pages (Blog + Course Module) |
 
 ---
 
@@ -87,7 +89,10 @@ frontend/                          # Next.js App Router
 │   │   │   └── [slug]/page.tsx    # หมวดหมู่
 │   │   ├── tag/
 │   │   │   └── [slug]/page.tsx    # Tag
-│   │   └── search/page.tsx        # ผลการค้นหา
+│   │   ├── search/page.tsx        # ผลการค้นหา
+│   │   └── courses/               # [NEW] Course module
+│   │       ├── page.tsx           # รายการคอร์ส
+│   │       └── [slug]/page.tsx    # รายละเอียดคอร์ส
 │   ├── admin/                     # Admin routes (protected)
 │   │   ├── layout.tsx             # Auth check
 │   │   ├── page.tsx               # Dashboard
@@ -97,7 +102,12 @@ frontend/                          # Next.js App Router
 │   │   │   ├── new/page.tsx       # Create
 │   │   │   └── [id]/edit/page.tsx # Edit
 │   │   ├── categories/page.tsx    # Category management
-│   │   └── tags/page.tsx          # Tag management
+│   │   ├── tags/page.tsx          # Tag management
+│   │   ├── courses/               # [NEW] Course management
+│   │   │   ├── page.tsx           # Course list
+│   │   │   ├── new/page.tsx       # Create course
+│   │   │   └── [id]/edit/page.tsx # Edit course
+│   │   └── instructors/page.tsx   # [NEW] Instructor management
 │   ├── api/                       # BFF routes (auth cookies)
 │   ├── layout.tsx
 │   ├── not-found.tsx              # 404
@@ -123,19 +133,25 @@ backend/                           # Express API
 │   │   ├── categories.ts
 │   │   ├── tags.ts
 │   │   ├── auth.ts
-│   │   └── public.ts              # Public API (articles, search)
+│   │   ├── courses.ts             # [NEW] Course admin API
+│   │   ├── instructors.ts         # [NEW] Instructor admin API
+│   │   └── public.ts              # Public API (articles, courses, search)
 │   ├── controllers/
 │   │   ├── articleController.ts
 │   │   ├── categoryController.ts
 │   │   ├── tagController.ts
 │   │   ├── authController.ts
+│   │   ├── courseController.ts    # [NEW]
+│   │   ├── instructorController.ts # [NEW]
 │   │   └── publicController.ts
 │   ├── services/
 │   │   ├── articleService.ts
 │   │   ├── categoryService.ts
 │   │   ├── tagService.ts
 │   │   ├── authService.ts
-│   │   └── searchService.ts
+│   │   ├── searchService.ts
+│   │   ├── courseService.ts       # [NEW]
+│   │   └── instructorService.ts   # [NEW]
 │   ├── middlewares/
 │   │   ├── auth.ts
 │   │   ├── validate.ts
@@ -144,7 +160,8 @@ backend/                           # Express API
 │   ├── validators/                # Zod schemas
 │   │   ├── article.ts
 │   │   ├── category.ts
-│   │   └── auth.ts
+│   │   ├── auth.ts
+│   │   └── course.ts              # [NEW]
 │   ├── utils/
 │   │   ├── slug.ts
 │   │   ├── jwt.ts
@@ -242,6 +259,95 @@ shared/                            # Shared types (optional)
 
 ---
 
+### Phase 5: Course Module — Database & API (สัปดาห์ที่ 7–8)
+
+**เป้าหมาย**: Admin บริหารจัดการ Course/Section/Lesson ได้ผ่าน API; User เรียกดูข้อมูลคอร์สได้
+
+> **Shared กับ Blog**: `slug.ts` util, status pattern (Draft/Published), image URL via URL-only, `requireAdmin` middleware, Zod validation pattern, DOMPurify sanitize, API response format `SuccessResponse<T>`
+
+| ลำดับ | งาน | Layer | Dependencies | Shared? |
+|:-----:|-----|-------|--------------|:-------:|
+| 5.1 | Course DB schema: `Instructor`, `Course`, `CourseSection`, `CourseLesson`, `CourseLearnItem`, `CourseAudience` | Backend | Phase 4 ✅ | — |
+| 5.2 | Prisma migration + seed data (ตัวอย่าง course) | Backend | 5.1 | — |
+| 5.3 | Admin: Instructor CRUD API | Backend | 5.2 | slug util, image URL |
+| 5.4 | Admin: Course CRUD API (create/update/delete/publish/unpublish) | Backend | 5.3 | ✅ slug util, status pattern |
+| 5.5 | Admin: Section & Lesson CRUD + Reorder API | Backend | 5.4 | — |
+| 5.6 | Public: Course list API (paginated, search by name, filter level/price) | Backend | 5.4 | — |
+| 5.7 | Public: Course detail API (sections + lessons + instructor included) | Backend | 5.4 | — |
+| 5.8 | Public: Related courses API (same level or latest 3–4) | Backend | 5.6 | — |
+
+**Data Model Concept**:
+```
+Instructor      { id, name, bio, avatarUrl, createdAt, updatedAt }
+Course          { id, title, slug*, shortDescription, fullDescription, price, level,
+                  totalDuration, coverImageUrl, instructorId, status, publishedAt,
+                  sortOrder, createdAt, updatedAt }
+CourseSection   { id, courseId, title, order, createdAt, updatedAt }
+CourseLesson    { id, sectionId, title, durationMinutes, description, order }
+CourseLearnItem { id, courseId, text, order }
+CourseAudience  { id, courseId, text, order }
+```
+> `slug*` unique ใน `Course` table เท่านั้น — ไม่ conflict กับ Article slug
+
+---
+
+### Phase 6: Course Module — Admin UI (สัปดาห์ที่ 9–10)
+
+**เป้าหมาย**: Admin จัดการ Course ผ่าน UI ที่ใช้งานง่าย
+
+> **Shared กับ Blog**: Admin layout + auth guard, `RichTextEditor` component, image URL input, slug input auto-generate, publish/unpublish action pattern, Skeleton loading
+
+| ลำดับ | งาน | Layer | Dependencies | Shared? |
+|:-----:|-----|-------|--------------|:-------:|
+| 6.1 | Instructor management page (list + create + edit) | Frontend | 5.3 | ✅ admin layout, image URL input |
+| 6.2 | Course list page — table + status badge + actions | Frontend | 5.4 | ✅ admin layout, status pattern |
+| 6.3 | Course form — ข้อมูลพื้นฐาน (title, slug, shortDesc, coverImage, price, level, duration) | Frontend | 5.4 | ✅ slug util UI, image URL input |
+| 6.4 | Course form — Rich Text `fullDescription` | Frontend | 6.3 | ✅ RichTextEditor (Blog) |
+| 6.5 | Course form — Dynamic list: What you will learn | Frontend | 6.3 | — |
+| 6.6 | Course form — Dynamic list: Target Audience + Prerequisites | Frontend | 6.3 | — |
+| 6.7 | Curriculum editor — Section + Lesson nested (reorder ด้วย up/down buttons) | Frontend | 5.5, 6.3 | — |
+| 6.8 | Course publish/unpublish actions | Frontend | 5.4 | ✅ publish pattern (Blog) |
+| 6.9 | Instructor selector ใน Course form | Frontend | 6.1, 6.3 | — |
+
+---
+
+### Phase 7: Course Module — Public UI (สัปดาห์ที่ 11)
+
+**เป้าหมาย**: User ดูรายการและรายละเอียดคอร์สได้ครบถ้วน
+
+> **Shared กับ Blog**: Next.js SSR pattern, `next/image`, loading skeleton, error boundary, shared layout/navigation
+
+| ลำดับ | งาน | Layer | Dependencies | Shared? |
+|:-----:|-----|-------|--------------|:-------:|
+| 7.1 | Course list page (SSR) — card grid + pagination | Frontend | 5.6 | ✅ SSR pattern, skeleton |
+| 7.2 | `CourseCard` component — cover, title, price, level, duration, CTA button | Frontend | 7.1 | ✅ next/image |
+| 7.3 | Course search input + filter UI (level, ฟรี/เสียเงิน) — Client Component | Frontend | 5.6 | — |
+| 7.4 | Course detail page (SSR) — cover, title, ราคา, instructor | Frontend | 5.7 | ✅ SSR pattern, next/image |
+| 7.5 | Curriculum accordion — Section/Lesson + duration display | Frontend | 7.4 | — |
+| 7.6 | What you will learn + Target Audience + Prerequisites sections | Frontend | 7.4 | — |
+| 7.7 | Instructor profile section — avatar, name, bio | Frontend | 7.4 | ✅ next/image |
+| 7.8 | Related courses section (3–4 รายการ) | Frontend | 5.8, 7.2 | ✅ CourseCard |
+
+---
+
+### Phase 8: Course Module — SEO & Polish (สัปดาห์ที่ 12)
+
+**เป้าหมาย**: Course pages พร้อม Production — SEO, performance, error handling
+
+> **Shared กับ Blog**: `generateMetadata()` pattern, `sitemap.ts` (ต่อยอด), `robots.ts`, skeleton components, error boundary pattern, structured logging
+
+| ลำดับ | งาน | Layer | Dependencies | Shared? |
+|:-----:|-----|-------|--------------|:-------:|
+| 8.1 | Dynamic meta tags สำหรับ `/courses` และ `/courses/[slug]` | Frontend | 7.* | ✅ generateMetadata (Blog) |
+| 8.2 | JSON-LD `@type: Course` schema markup | Frontend | 8.1 | — |
+| 8.3 | อัปเดต `sitemap.ts` เพิ่ม course entries | Frontend | 7.* | ✅ sitemap.ts (Blog) |
+| 8.4 | อัปเดต `robots.ts` — block `/admin/courses`, `/admin/instructors` | Frontend | 8.3 | ✅ robots.ts (Blog) |
+| 8.5 | Loading skeletons สำหรับ Course list + detail | Frontend | 7.* | ✅ skeleton pattern (Blog) |
+| 8.6 | Error boundaries + 404 handling สำหรับ `/courses/[slug]` | Frontend | 7.* | ✅ error boundary (Blog) |
+| 8.7 | Admin logging: course create/update/delete/publish | Backend | 6.* | ✅ structured logging (Blog) |
+
+---
+
 ## API Layer Design
 
 ### Endpoint Structure
@@ -269,11 +375,35 @@ shared/                            # Shared types (optional)
 │   │   ├── PUT    /:id          # Update
 │   │   └── DELETE /:id          # Delete
 │   │
-│   └── /tags
-│       ├── GET    /             # List all
+│   ├── /tags
+│   │   ├── GET    /             # List all
+│   │   ├── POST   /             # Create
+│   │   ├── PUT    /:id          # Update
+│   │   └── DELETE /:id          # Delete
+│   │
+│   ├── /instructors             # [NEW] Instructor management
+│   │   ├── GET    /             # List all
+│   │   ├── POST   /             # Create
+│   │   ├── PUT    /:id          # Update
+│   │   └── DELETE /:id          # Delete
+│   │
+│   └── /courses                 # [NEW] Course management
+│       ├── GET    /             # List all (paginated)
 │       ├── POST   /             # Create
+│       ├── GET    /:id          # Get by ID
 │       ├── PUT    /:id          # Update
-│       └── DELETE /:id          # Delete
+│       ├── DELETE /:id          # Delete (soft)
+│       ├── POST   /:id/publish  # Publish
+│       ├── POST   /:id/unpublish# Unpublish
+│       ├── GET    /:id/sections              # List sections
+│       ├── POST   /:id/sections              # Add section
+│       ├── PUT    /:id/sections/:sid         # Update section
+│       ├── DELETE /:id/sections/:sid         # Delete section
+│       ├── POST   /:id/sections/reorder      # Reorder sections
+│       ├── POST   /:id/sections/:sid/lessons # Add lesson
+│       ├── PUT    /:id/sections/:sid/lessons/:lid  # Update lesson
+│       ├── DELETE /:id/sections/:sid/lessons/:lid  # Delete lesson
+│       └── POST   /:id/sections/:sid/lessons/reorder # Reorder lessons
 │
 └── /public                      # Public endpoints
     ├── /articles
@@ -293,10 +423,15 @@ shared/                            # Shared types (optional)
     ├── /search
     │   └── GET ?q=&page=&limit= # Search articles
     │
-    └── /home
-        ├── GET /featured        # Featured articles
-        ├── GET /latest          # Latest articles
-        └── GET /popular         # Popular articles
+    ├── /home
+    │   ├── GET /featured        # Featured articles
+    │   ├── GET /latest          # Latest articles
+    │   └── GET /popular         # Popular articles
+    │
+    └── /courses                 # [NEW] Public course endpoints
+        ├── GET /                # Published courses (paginated, ?q=&level=&free=)
+        ├── GET /:slug           # Course detail (sections + lessons + instructor)
+        └── GET /:slug/related   # Related courses (same level / latest 3-4)
 ```
 
 ### Response Format (ตาม Constitution)
@@ -327,7 +462,7 @@ shared/                            # Shared types (optional)
 
 | Item | Implementation |
 |------|----------------|
-| **URL Structure** | `/news/{slug}`, `/category/{slug}`, `/tag/{slug}` |
+| **URL Structure** | `/news/{slug}`, `/category/{slug}`, `/tag/{slug}`, `/courses/{slug}` |
 | **Server Rendering** | Next.js SSR สำหรับทุก public pages |
 | **Meta Tags** | `generateMetadata()` ใน Next.js App Router |
 | **Canonical URLs** | ทุกหน้าต้องมี canonical |
@@ -336,8 +471,8 @@ shared/                            # Shared types (optional)
 
 | Item | Implementation |
 |------|----------------|
-| **JSON-LD** | `NewsArticle`, `WebSite`, `BreadcrumbList` |
-| **Sitemap** | `app/sitemap.ts` auto-generate |
+| **JSON-LD** | `NewsArticle`, `WebSite`, `BreadcrumbList`, `Course` (Phase 8) |
+| **Sitemap** | `app/sitemap.ts` auto-generate (Blog + Course entries) |
 | **Robots** | `app/robots.ts` block /admin |
 | **Open Graph** | Dynamic images + descriptions |
 
@@ -353,6 +488,17 @@ shared/                            # Shared types (optional)
 | **JWT token หมดอายุ mid-session** | Medium | Medium | Refresh token + auto-redirect |
 | **Search performance ช้า** | Medium | High | Database indexing + pagination |
 | **SEO meta tags ไม่ถูกต้อง** | Low | High | E2E tests + Lighthouse CI |
+
+### Course Module — Risks เพิ่มเติม
+
+| Risk | Probability | Impact | Mitigation |
+|------|:-----------:|:------:|------------|
+| **Nested ordering ซับซ้อน** (Section order + Lesson order) | High | High | เริ่มด้วย up/down buttons ก่อน; drag-and-drop เป็น future enhancement |
+| **N+1 Query: Course → Sections → Lessons** | High | High | ใช้ Prisma `include` อย่างระมัดระวัง; index `courseId`, `sectionId`, `order` |
+| **Large payload ใน Course detail** | Medium | Medium | select เฉพาะ fields ที่จำเป็น; แยก list API (ไม่ include lessons) กับ detail API |
+| **Multi-section form UX ซับซ้อน** | Medium | Medium | แบ่งเป็น tabs (Basic Info / Curriculum / Details); validate ทีละ tab |
+| **Slug uniqueness scope** | Low | Low | Course slug unique ใน `Course` table เท่านั้น — ไม่ conflict กับ Article slug |
+| **Rich text หลาย fields** (description + instructor bio) | Low | Medium | reuse `RichTextEditor` เดิม; ตั้ง height/toolbar configuration แยกกัน |
 
 ---
 
@@ -388,11 +534,24 @@ shared/                            # Shared types (optional)
 
 ---
 
+## Milestones
+
+| Milestone | Phases | ผลลัพธ์ที่คาดหวัง |
+|-----------|--------|-------------------|
+| **M1: Blog MVP** | Phase 1–2 | Admin publish บทความได้, User อ่านได้ |
+| **M2: Blog Production** | Phase 3–4 | SEO ✅, Security ✅, Performance ✅ |
+| **M3: Course DB & API** | Phase 5 | Course CRUD + Public endpoints พร้อม |
+| **M4: Course Admin UI** | Phase 6 | Admin เพิ่ม/แก้ไข/ลบ Course + Curriculum ได้ |
+| **M5: Course Public UI** | Phase 7 | User ดูรายการและรายละเอียดคอร์สได้ |
+| **M6: Course MVP Complete** | Phase 8 | SEO `/courses/slug` + schema markup + sitemap ✅ |
+
+---
+
 ## Next Steps
 
 1. **Phase 0**: สร้าง `research.md` (Best practices research)
 2. **Phase 1**: สร้าง `data-model.md`, `contracts/`, `quickstart.md`
-3. **Run**: `/speckit.tasks` เพื่อสร้าง task list
+3. **Run**: `/speckit.tasks` เพื่อสร้าง task list (รวม Course Module Phase 5–8)
 
 ---
 
