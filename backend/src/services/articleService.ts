@@ -5,7 +5,7 @@ import { sanitizeHtml, sanitizePlainText } from '../utils/sanitize.js';
 
 export type ArticleWithRelations = Article & {
   category?: { id: string; name: string; slug: string };
-  tags?: { tag: { id: string; name: string; slug: string } }[];
+  tags?: { id: string; name: string; slug: string }[];
   author?: { id: string; name: string; email: string };
 };
 
@@ -32,7 +32,7 @@ type ArticleWithInclude = Prisma.ArticleGetPayload<{ include: typeof articleIncl
 
 const toArticle = (record: ArticleWithInclude): ArticleWithRelations => ({
   ...record,
-  tags: record.tags?.map(tagLink => ({ tag: tagLink.tag })) ?? [],
+  tags: record.tags?.map(tagLink => tagLink.tag) ?? [],
 });
 
 const generateUniqueSlug = async (base: string, excludeId?: string): Promise<string> => {
