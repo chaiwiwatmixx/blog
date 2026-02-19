@@ -454,20 +454,20 @@
 
 ### 13.1 Image Optimization
 
-- [ ] T119 [PERF] สร้าง frontend/components/ui/OptimizedImage.tsx (next/image wrapper)
-- [ ] T120 [PERF] เพิ่ม lazy loading สำหรับ below-the-fold images
-- [ ] T121 [PERF] เพิ่ม blur placeholder สำหรับ images
+- [x] T119 [PERF] สร้าง frontend/components/ui/OptimizedImage.tsx (next/image wrapper)
+- [x] T120 [PERF] เพิ่ม lazy loading สำหรับ below-the-fold images
+- [x] T121 [PERF] เพิ่ม blur placeholder สำหรับ images
 
 ### 13.2 Caching
 
-- [ ] T122 [PERF] เพิ่ม ISR revalidate ใน public pages
-- [ ] T123 [PERF] เพิ่ม Cache-Control headers ใน backend/src/routes/public.ts
-- [ ] T124 [PERF] Configure Next.js image caching ใน next.config.js
+- [x] T122 [PERF] เพิ่ม ISR revalidate ใน public pages
+- [x] T123 [PERF] เพิ่ม Cache-Control headers ใน backend/src/routes/public.ts
+- [x] T124 [PERF] Configure Next.js image caching ใน next.config.js
 
 ### 13.3 Bundle Optimization
 
-- [ ] T125 [PERF] ใช้ dynamic() import สำหรับ RichTextEditor
-- [ ] T126 [PERF] Analyze bundle size และ optimize imports
+- [x] T125 [PERF] ใช้ dynamic() import สำหรับ RichTextEditor
+- [x] T126 [PERF] Analyze bundle size และ optimize imports
 
 **Checkpoint**: LCP < 2.5s, FCP < 1.8s
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import OptimizedImage from '@/components/ui/OptimizedImage';
 import { Article } from '@/types';
 import { formatDateShort } from '@/lib/utils';
 
@@ -55,17 +55,19 @@ export default function RelatedArticles({
             key={article.id}
             className="flex gap-4 group"
           >
-            {/* รูปภาพขนาดเล็ก */}
+            {/* รูปภาพขนาดเล็ก - ใช้ lazy loading เพราะเป็น below-the-fold */}
             <Link
               href={`/news/${article.slug}`}
               className="flex-shrink-0 w-24 h-16 relative rounded-lg overflow-hidden"
             >
-              <Image
+              <OptimizedImage
                 src={article.imageUrl || '/images/placeholder-article.jpg'}
                 alt={article.title}
                 fill
                 className="object-cover group-hover:scale-105 transition-transform duration-300"
                 sizes="96px"
+                lazy={true}
+                useBlurPlaceholder={true}
               />
             </Link>
 

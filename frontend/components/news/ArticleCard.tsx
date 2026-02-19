@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import OptimizedImage, { IMAGE_SIZES } from '@/components/ui/OptimizedImage';
 import { Article } from '@/types';
 import { formatDateShort, truncate } from '@/lib/utils';
 
@@ -52,14 +52,16 @@ export default function ArticleCard({
     <article
       className={`bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow overflow-hidden border border-gray-100 ${styles.container}`}
     >
-      {/* รูปภาพบทความ */}
+      {/* รูปภาพบทความ - ใช้ lazy loading และ blur placeholder */}
       <Link href={`/news/${article.slug}`} className={`block ${styles.imageWrapper}`}>
-        <Image
+        <OptimizedImage
           src={article.imageUrl || placeholderImage}
           alt={article.title}
           fill
           className="object-cover"
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          sizes={IMAGE_SIZES.CARD}
+          lazy={true}
+          useBlurPlaceholder={true}
         />
       </Link>
 

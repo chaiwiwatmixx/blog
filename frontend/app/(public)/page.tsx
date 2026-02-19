@@ -1,12 +1,15 @@
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import OptimizedImage, { IMAGE_SIZES } from '@/components/ui/OptimizedImage';
 import { Metadata } from 'next';
 import { api } from '@/lib/api';
 import ArticleGrid from '@/components/news/ArticleGrid';
 import JsonLd, { createWebSiteSchema } from '@/components/seo/JsonLd';
 import { formatDateShort } from '@/lib/utils';
 import { SITE_NAME, SITE_URL, SITE_DESCRIPTION } from '@/lib/constants';
+
+// ISR Revalidate - สร้างหน้าใหม่ทุก 60 วินาที
+export const revalidate = 60;
 
 // อินเตอร์เฟซสำหรับบทความที่ใช้ในหน้านี้
 interface ArticleData {
@@ -134,15 +137,16 @@ export default async function HomePage() {
       {heroArticle && (
         <section className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-            {/* รูปภาพ Hero */}
+            {/* รูปภาพ Hero - ใช้ priority loading เพราะเป็น above-the-fold */}
             <Link href={`/news/${heroArticle.slug}`} className="relative aspect-video rounded-xl overflow-hidden shadow-lg group">
-              <Image
+              <OptimizedImage
                 src={heroArticle.imageUrl || '/images/placeholder-article.jpg'}
                 alt={heroArticle.title}
                 fill
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
+                priority={true}
+                lazy={false}
+                sizes={IMAGE_SIZES.HERO}
               />
               {heroArticle.category && (
                 <span className="absolute top-4 left-4 px-3 py-1 bg-primary-600 text-white text-sm font-medium rounded-full">
@@ -196,13 +200,16 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {subFeatured.map((article: ArticleData) => (
               <article key={article.id} className="flex gap-4 group">
+                {/* Sub Featured images - ใช้ lazy loading */}
                 <Link href={`/news/${article.slug}`} className="relative w-40 h-28 flex-shrink-0 rounded-lg overflow-hidden">
-                  <Image
+                  <OptimizedImage
                     src={article.imageUrl || '/images/placeholder-article.jpg'}
                     alt={article.title}
                     fill
                     className="object-cover group-hover:scale-105 transition-transform"
-                    sizes="160px"
+                    sizes={IMAGE_SIZES.THUMBNAIL}
+                    lazy={true}
+                    useBlurPlaceholder={true}
                   />
                 </Link>
                 <div className="flex-1 min-w-0">

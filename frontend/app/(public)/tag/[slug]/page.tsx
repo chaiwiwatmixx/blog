@@ -8,6 +8,9 @@ import Breadcrumb, { createTagBreadcrumb } from '@/components/news/Breadcrumb';
 import { Tag as TagIcon } from 'lucide-react';
 import { SITE_NAME, SITE_URL } from '@/lib/constants';
 
+// ISR Revalidate - สร้างหน้าใหม่ทุก 60 วินาที
+export const revalidate = 60;
+
 // ฟังก์ชันดึงข้อมูลแท็ก
 async function getTag(slug: string): Promise<Tag | null> {
   try {

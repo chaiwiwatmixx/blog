@@ -7,6 +7,9 @@ import ArticleGrid from '@/components/news/ArticleGrid';
 import Breadcrumb, { createCategoryBreadcrumb } from '@/components/news/Breadcrumb';
 import { SITE_NAME, SITE_URL } from '@/lib/constants';
 
+// ISR Revalidate - สร้างหน้าใหม่ทุก 60 วินาที
+export const revalidate = 60;
+
 // ฟังก์ชันดึงข้อมูลหมวดหมู่
 async function getCategory(slug: string): Promise<Category | null> {
   try {

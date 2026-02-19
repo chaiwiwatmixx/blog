@@ -42,7 +42,23 @@ const asyncHandler = (handler: AsyncHandler): RequestHandler => {
   };
 };
 
+/**
+ * Middleware สำหรับเพิ่ม Cache-Control headers
+ * - GET requests: cache 60 วินาที (public, s-maxage=60)
+ * - ใช้ stale-while-revalidate เพื่อให้ serve stale content ได้ขณะ revalidate
+ */
+const cacheControlMiddleware: RequestHandler = (_req, res, next) => {
+  // Cache สำหรับ 60 วินาที พร้อม stale-while-revalidate
+  // s-maxage สำหรับ CDN/Proxy cache
+  // max-age สำหรับ browser cache
+  res.setHeader('Cache-Control', 'public, s-maxage=60, max-age=60, stale-while-revalidate=30');
+  next();
+};
+
 export const publicRouter: Router = Router();
+
+// Apply cache control middleware ให้ทุก public routes
+publicRouter.use(cacheControlMiddleware);
 
 publicRouter.get('/articles', validate(publicListArticlesSchema, 'query'), asyncHandler(listPublicArticlesHandler));
 publicRouter.get('/articles/:slug', validate(slugParamsSchema, 'params'), asyncHandler(getPublicArticleHandler));

@@ -7,6 +7,9 @@ import SearchBox from '@/components/news/SearchBox';
 import Breadcrumb, { createSearchBreadcrumb } from '@/components/news/Breadcrumb';
 import { SITE_NAME, SITE_URL } from '@/lib/constants';
 
+// ISR Revalidate - สร้างหน้าใหม่ทุก 60 วินาที
+export const revalidate = 60;
+
 // ฟังก์ชันค้นหาบทความ
 async function searchArticles(query: string): Promise<Article[]> {
   if (!query.trim()) return [];

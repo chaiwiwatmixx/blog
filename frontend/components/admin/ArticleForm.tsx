@@ -10,7 +10,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
-import RichTextEditor from './RichTextEditor';
+// ใช้ DynamicRichTextEditor แทน RichTextEditor เพื่อลด initial bundle size
+import DynamicRichTextEditor from './DynamicRichTextEditor';
 import type { Category, Tag } from '@/types';
 
 /**
@@ -320,9 +321,9 @@ export default function ArticleForm({
             <label className="block text-sm font-medium text-gray-700 mb-1">
               เนื้อหาบทความ <span className="text-red-500">*</span>
             </label>
-            <RichTextEditor
+            <DynamicRichTextEditor
               content={formData.content}
-              onChange={(html) => updateField('content', html)}
+              onChange={(html: string) => updateField('content', html)}
               placeholder="เขียนเนื้อหาบทความของคุณ..."
             />
             {errors.content && (
