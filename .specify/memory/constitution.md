@@ -1,9 +1,12 @@
 <!--
 Sync Impact Report:
-- Version change: 0.0.0 → 1.0.0
-- Change type: MAJOR (Initial constitution creation)
-- Added sections: Core Engineering Principles, Architecture Guidelines, Coding Standards, Security Baseline, SEO Principles, Performance Principles, UX/UI Principles, Do's and Don'ts, Governance
-- Templates requiring updates: ✅ plan-template.md (compatible), ✅ spec-template.md (compatible), ✅ tasks-template.md (compatible)
+- Version change: 0.0.0 → 1.0.0 (2026-02-14) — Initial constitution creation
+- Version change: 1.0.0 → 1.1.0 (2026-02-20) — MINOR: Added Course Module guidelines
+- Change type (v1.1.0): MINOR (New section added, no existing principles removed or redefined)
+- Added sections: IX. Course Module Guidelines (9.1–9.6), Course rules in Do’s/Don’ts
+- Modified sections: Tech Stack Roles (added Course Module scope), II.2.3 Database (added Course models)
+- Removed sections: None
+- Templates requiring updates: ✅ plan-template.md (compatible), ✅ spec-template.md (compatible), ✅ tasks-template.md (compatible, added [COURSE] category)
 - Follow-up TODOs: None
 -->
 
@@ -25,8 +28,12 @@ Sync Impact Report:
 | **Video** | YouTube embed เท่านั้น |
 
 **Roles ในระบบ**:
-- **Admin**: จัดการข่าว/บทความ, จัดการหมวดหมู่, ดู analytics
-- **User**: อ่านข่าว/บทความ (ไม่มีระบบสมัครสมาชิก)
+- **Admin**: จัดการข่าว/บทความ, จัดการหมวดหมู่, ดู analytics, จัดการ Course และ Instructor
+- **User**: อ่านข่าว/บทความ, ดูรายการและรายละเอียด Course (ไม่มีระบบสมัครสมาชิก / สมัครเรียน / ชำระเงิน)
+
+**โมดูลในระบบ**:
+- **Blog Module**: ข่าวและบทความเทคโนโลยี — Admin CRUD, User อ่าน/ค้นหา
+- **Course Module**: แสดงข้อมูลคอร์สเรียน (display-only) — Admin CRUD, User ดู/ค้นหา **ไม่มี** enrollment, payment, หรือ user login
 
 ---
 
@@ -188,6 +195,89 @@ model Admin {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 }
+```
+
+**Course Module Entities** (v1.1.0):
+
+```prisma
+model Instructor {
+  id        String   @id @default(cuid())
+  name      String
+  bio       String?  @db.Text
+  avatarUrl String?
+  courses   Course[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Course {
+  id               String        @id @default(cuid())
+  title            String
+  slug             String        @unique
+  shortDescription String
+  fullDescription  String?       @db.Text
+  price            Decimal       @default(0)
+  level            CourseLevel
+  totalDuration    String?
+  coverImageUrl    String
+  instructorId     String
+  instructor       Instructor    @relation(fields: [instructorId], references: [id])
+  status           CourseStatus  @default(DRAFT)
+  publishedAt      DateTime?
+  sortOrder        Int           @default(0)
+  sections         CourseSection[]
+  learnItems       CourseLearnItem[]
+  audiences        CourseAudience[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  @@index([slug])
+  @@index([status])
+  @@index([level])
+}
+
+model CourseSection {
+  id        String         @id @default(cuid())
+  courseId  String
+  title     String
+  order     Int
+  course    Course         @relation(fields: [courseId], references: [id])
+  lessons   CourseLesson[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  @@index([courseId, order])
+}
+
+model CourseLesson {
+  id              String        @id @default(cuid())
+  sectionId       String
+  title           String
+  durationMinutes Int           @default(0)
+  description     String?
+  order           Int
+  section         CourseSection @relation(fields: [sectionId], references: [id])
+  @@index([sectionId, order])
+}
+
+model CourseLearnItem {
+  id       String @id @default(cuid())
+  courseId String
+  text     String
+  order    Int
+  course   Course @relation(fields: [courseId], references: [id])
+  @@index([courseId, order])
+}
+
+model CourseAudience {
+  id       String @id @default(cuid())
+  courseId String
+  text     String
+  order    Int
+  course   Course @relation(fields: [courseId], references: [id])
+  @@index([courseId, order])
+}
+
+enum CourseLevel  { BEGINNER INTERMEDIATE ADVANCED }
+enum CourseStatus { DRAFT PUBLISHED ARCHIVED }
 ```
 
 **กฎ Database**:
@@ -693,6 +783,10 @@ const articles = await prisma.article.findMany();
 | **Code** | Handle errors gracefully ทุก async operation |
 | **Testing** | Write tests สำหรับ critical paths (auth, CRUD) |
 | **Database** | ใช้ migrations สำหรับ schema changes |
+| **Course** | ใช้ `order` field (Int) สำหรับ Section/Lesson ordering (ไม่ใช้ `createdAt`) |
+| **Course** | ระบุ `@@index([parentId, order])` สำหรับทุก ordered child table |
+| **Course** | Reuse `RichTextEditor`, `slug.ts`, `sanitize.ts`, admin layout จาก Blog เสมอ |
+| **Course** | Soft delete Course ด้วย `status = ARCHIVED` แทน hard delete |
 
 ### ❌ สิ่งที่ห้ามทำ (MUST NOT)
 
@@ -713,6 +807,10 @@ const articles = await prisma.article.findMany();
 | **Database** | ห้าม manual schema changes (ใช้ migrations) |
 | **Video** | ห้าม embed video จากแหล่งอื่นที่ไม่ใช่ YouTube |
 | **Image** | ห้ามเก็บไฟล์รูปภาพใน server |
+| **Course** | ห้าม implement enrollment, payment, หรือ user login ใน Course Module |
+| **Course** | ห้ามใช้ JSON array field แทน separate table สำหรับ ordered lists (learnItems, audience, prerequisites) |
+| **Course** | ห้าม re-implement slug generation, rich text editor, หรือ admin auth ใหม่แยกจาก Blog |
+| **Course** | ห้ามวาง Course-specific components ใน `components/news/` หรือ `components/ui/` |
 
 ### ⚠️ ควรระวัง (SHOULD)
 
@@ -722,6 +820,166 @@ const articles = await prisma.article.findMany();
 - ควรมี offline fallback สำหรับ essential pages
 - ควรมี analytics tracking (ไม่บังคับ)
 - ควรรองรับ RSS feed สำหรับ subscribers
+
+---
+
+## IX. Course Module Guidelines (v1.1.0)
+
+### 9.1 Module Scope — Display-Only Constraint
+
+Course Module MUST ปฏิบัติตามขอบเขตต่อไปนี้อย่างเคร่งครัด:
+
+| ✅ อนุญาต | ❌ ห้าม |
+|-----------|--------|
+| Admin CRUD Course, Section, Lesson, Instructor | ระบบสมัครเรียน (enrollment) |
+| Admin publish/unpublish Course | ระบบชำระเงิน (payment) |
+| User ดูรายการ Course (published เท่านั้น) | User account / login สำหรับ User ทั่วไป |
+| User ดูรายละเอียด Course | Progress tracking |
+| User ค้นหา/กรอง Course | Certificate / badge system |
+
+Admin ใช้ JWT authentication เดิม (Blog module) — **ห้าม** สร้าง auth flow ใหม่
+
+---
+
+### 9.2 Data Modeling — Nested Content & Ordering
+
+**กฎ MUST สำหรับ Ordered Lists ทุกประเภท**:
+
+```typescript
+// ✅ ถูกต้อง: ใช้ order field แยก table
+model CourseLearnItem {
+  id       String @id @default(cuid())
+  courseId String
+  text     String
+  order    Int    // MUST: explicit ordering, ไม่ใช้ createdAt
+  @@index([courseId, order])
+}
+
+// ❌ ผิด: เก็บ ordered list เป็น JSON array
+model Course {
+  learnItems Json  // ห้ามใช้ — ไม่สามารถ query/validate/reorder ได้
+}
+```
+
+**กฎ Reorder Operation**:
+- Input: `{ ids: string[] }` — array of IDs ตามลำดับใหม่
+- Implementation: อัปเดต `order = index` ของแต่ละ item ใน transaction
+- Delete: recalculate `order` ของ items ที่เหลือเพื่อป้องกัน gap
+
+**กฎ Composite Index (MUST)**:
+- ทุก child table ที่มี ordering ต้องมี `@@index([parentId, order])`
+
+---
+
+### 9.3 Soft Delete — Course Archival
+
+```typescript
+// ✅ ถูกต้อง: Soft delete via ARCHIVED status
+enum CourseStatus { DRAFT | PUBLISHED | ARCHIVED }
+
+// Delete flow:
+// 1. Admin ลบ Course → ตั้ง status = ARCHIVED (ไม่แสดงต่อ User)
+// 2. Hard delete: อนุญาตเฉพาะ status = DRAFT ที่ไม่เคย publish
+```
+
+**เหตุผล**: ป้องกัน SEO link rot และสูญหายของข้อมูลที่อาจมี external references
+
+---
+
+### 9.4 SEO สำหรับ Course Pages
+
+**URL Structure (MUST)**:
+
+```
+/courses             # Course list page
+/courses/{slug}      # Course detail page
+```
+
+> Slug ของ Course unique ใน `Course` table เท่านั้น — ไม่ conflict กับ Article slug
+
+**JSON-LD `@type: Course` (SHOULD)**:
+
+```typescript
+const courseJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Course',
+  name: course.title,
+  description: course.shortDescription,
+  image: course.coverImageUrl,
+  provider: {
+    '@type': 'Organization',
+    name: 'TechNews',
+  },
+  offers: {
+    '@type': 'Offer',
+    price: String(course.price),
+    priceCurrency: 'THB',
+    availability: 'https://schema.org/InStock',
+  },
+};
+```
+
+**Meta Tags (MUST)**:
+- `generateMetadata()` SSR สำหรับทุก Course page
+- `description` = `course.shortDescription` (max 160 chars)
+- Open Graph `image` = `course.coverImageUrl`
+- Course entries ต้องอยู่ใน `sitemap.ts` พร้อม `lastModified: course.updatedAt`
+
+---
+
+### 9.5 UI Consistency — Blog ↔ Course
+
+**Shared Components (MUST reuse, ห้าม re-implement)**:
+
+| Component | ใช้ใน Blog | ใช้ใน Course |
+|-----------|-----------|-------------|
+| `RichTextEditor` | Article content | Course `fullDescription`, Instructor `bio` |
+| `OptimizedImage` (next/image) | Article cover | Course cover, Instructor avatar |
+| `Skeleton` | Article loading | Course list/detail loading |
+| Admin layout + auth guard | Articles, Categories, Tags | Courses, Instructors |
+| `slug.ts` util | Article slug | Course slug |
+| `sanitize.ts` (DOMPurify) | Article content | Course `fullDescription` |
+| `JsonLd.tsx` | NewsArticle | Course schema |
+| `sitemap.ts` | Article entries | Course entries (ต่อยอด) |
+
+**Component Location (MUST)**:
+```
+frontend/components/
+├── ui/          # Shared UI (Button, Input, Skeleton, Pagination)
+├── news/        # Blog-specific components
+├── course/      # Course-specific components  ← [NEW]
+└── admin/       # Admin-specific components (shared Blog + Course)
+```
+
+**กฎ**: ห้ามสร้าง Course-specific ที่ซ้ำซ้อนกับ `components/ui/` — ใช้ของเดิมก่อนเสมอ
+
+---
+
+### 9.6 Admin CRUD Pattern สำหรับ Course
+
+ใช้ pattern เดียวกับ Blog module:
+
+```typescript
+// ✅ ถูกต้อง: reuse pattern เดิม
+// publish/unpublish: เหมือน Article
+async function publish(id: string): Promise<Course> {
+  return prisma.course.update({
+    where: { id },
+    data: { status: 'PUBLISHED', publishedAt: new Date() },
+  });
+}
+
+// ✅ ถูกต้อง: Zod validation เหมือน article validator
+const createCourseSchema = z.object({
+  title: z.string().min(1).max(200),
+  slug: z.string().regex(/^[a-z0-9-]+$/),
+  price: z.number().min(0),
+  level: z.enum(['BEGINNER', 'INTERMEDIATE', 'ADVANCED']),
+  coverImageUrl: z.string().url(),
+});
+```
+
+**Logging (MUST)**: Course admin actions (create/update/delete/publish) ต้อง log ด้วย structured logger เหมือน `articleController.ts`
 
 ---
 
@@ -747,4 +1005,4 @@ const articles = await prisma.article.findMany();
 
 ---
 
-**Version**: 1.0.0 | **Ratified**: 2026-02-14 | **Last Amended**: 2026-02-14
+**Version**: 1.1.0 | **Ratified**: 2026-02-14 | **Last Amended**: 2026-02-20
