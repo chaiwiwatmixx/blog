@@ -9,7 +9,8 @@ module.exports = {
   parserOptions: {
     ecmaVersion: 'latest',
     sourceType: 'module',
-    project: './tsconfig.json',
+    // รองรับทั้ง source files และ test files
+    project: ['./tsconfig.json', './tsconfig.test.json'],
     tsconfigRootDir: __dirname,
   },
   plugins: ['@typescript-eslint'],
@@ -32,4 +33,24 @@ module.exports = {
     'no-var': 'error',
   },
   ignorePatterns: ['dist/', 'node_modules/', '*.js'],
+  overrides: [
+    {
+      // ผ่อนปรน rules บางอย่างสำหรับ test files
+      files: ['tests/**/*.ts'],
+      rules: {
+        // Jest matchers เช่น toHaveBeenCalled() เป็น unbound methods โดย design
+        '@typescript-eslint/unbound-method': 'off',
+        // Test files อาจมี explicit any ใน mock
+        '@typescript-eslint/no-explicit-any': 'off',
+        // Test files อาจไม่ต้องการ return type
+        '@typescript-eslint/explicit-function-return-type': 'off',
+        // jest.fn() mock return type เป็น any - ปกติสำหรับ test files
+        '@typescript-eslint/no-unsafe-assignment': 'off',
+        '@typescript-eslint/no-unsafe-member-access': 'off',
+        '@typescript-eslint/no-unsafe-call': 'off',
+        '@typescript-eslint/no-unsafe-return': 'off',
+        '@typescript-eslint/no-unsafe-argument': 'off',
+      },
+    },
+  ],
 };

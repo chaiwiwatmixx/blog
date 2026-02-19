@@ -499,21 +499,21 @@
 
 ### 15.1 Backend Unit Tests
 
-- [ ] T133 [P] [TEST] สร้าง backend/tests/unit/authService.test.ts
-- [ ] T134 [P] [TEST] สร้าง backend/tests/unit/articleService.test.ts
-- [ ] T135 [P] [TEST] สร้าง backend/tests/unit/slug.test.ts
-- [ ] T136 [P] [TEST] สร้าง backend/tests/unit/youtube.test.ts
+- [x] T133 [P] [TEST] สร้าง backend/tests/unit/authService.test.ts
+- [x] T134 [P] [TEST] สร้าง backend/tests/unit/articleService.test.ts
+- [x] T135 [P] [TEST] สร้าง backend/tests/unit/slug.test.ts
+- [x] T136 [P] [TEST] สร้าง backend/tests/unit/youtube.test.ts
 
 ### 15.2 Backend Integration Tests
 
-- [ ] T137 [TEST] สร้าง backend/tests/integration/auth.test.ts
-- [ ] T138 [TEST] สร้าง backend/tests/integration/articles.test.ts
-- [ ] T139 [TEST] สร้าง backend/tests/integration/public.test.ts
+- [x] T137 [TEST] สร้าง backend/tests/integration/auth.test.ts
+- [x] T138 [TEST] สร้าง backend/tests/integration/articles.test.ts
+- [x] T139 [TEST] สร้าง backend/tests/integration/public.test.ts
 
 ### 15.3 Frontend Tests
 
-- [ ] T140 [P] [TEST] สร้าง frontend/__tests__/components/ArticleCard.test.tsx
-- [ ] T141 [P] [TEST] สร้าง frontend/__tests__/components/SearchBox.test.tsx
+- [x] T140 [P] [TEST] สร้าง frontend/__tests__/components/ArticleCard.test.tsx
+- [x] T141 [P] [TEST] สร้าง frontend/__tests__/components/SearchBox.test.tsx
 
 **Checkpoint**: Tests pass
 
