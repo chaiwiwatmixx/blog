@@ -423,26 +423,26 @@
 
 ### 12.1 Meta Tags
 
-- [ ] T108 [SEO] เพิ่ม generateMetadata() ใน frontend/app/(public)/page.tsx
-- [ ] T109 [SEO] เพิ่ม generateMetadata() ใน frontend/app/(public)/news/[slug]/page.tsx
+- [x] T108 [SEO] เพิ่ม generateMetadata() ใน frontend/app/(public)/page.tsx
+- [x] T109 [SEO] เพิ่ม generateMetadata() ใน frontend/app/(public)/news/[slug]/page.tsx
   - Dynamic title, description
   - Open Graph tags
   - Twitter Card tags
-- [ ] T110 [P] [SEO] เพิ่ม generateMetadata() ใน frontend/app/(public)/category/[slug]/page.tsx
-- [ ] T111 [P] [SEO] เพิ่ม generateMetadata() ใน frontend/app/(public)/tag/[slug]/page.tsx
-- [ ] T112 [P] [SEO] เพิ่ม generateMetadata() ใน frontend/app/(public)/search/page.tsx
+- [x] T110 [P] [SEO] เพิ่ม generateMetadata() ใน frontend/app/(public)/category/[slug]/page.tsx
+- [x] T111 [P] [SEO] เพิ่ม generateMetadata() ใน frontend/app/(public)/tag/[slug]/page.tsx
+- [x] T112 [P] [SEO] เพิ่ม generateMetadata() ใน frontend/app/(public)/search/page.tsx
 
 ### 12.2 Structured Data
 
-- [ ] T113 [SEO] สร้าง frontend/components/seo/JsonLd.tsx
-- [ ] T114 [SEO] เพิ่ม NewsArticle JSON-LD ใน article detail page
-- [ ] T115 [SEO] เพิ่ม WebSite JSON-LD ใน homepage
-- [ ] T116 [SEO] เพิ่ม BreadcrumbList JSON-LD ใน article detail page
+- [x] T113 [SEO] สร้าง frontend/components/seo/JsonLd.tsx
+- [x] T114 [SEO] เพิ่ม NewsArticle JSON-LD ใน article detail page
+- [x] T115 [SEO] เพิ่ม WebSite JSON-LD ใน homepage
+- [x] T116 [SEO] เพิ่ม BreadcrumbList JSON-LD ใน article detail page
 
 ### 12.3 Sitemap & Robots
 
-- [ ] T117 [SEO] สร้าง frontend/app/sitemap.ts (auto-generate)
-- [ ] T118 [SEO] สร้าง frontend/app/robots.ts (block /admin)
+- [x] T117 [SEO] สร้าง frontend/app/sitemap.ts (auto-generate)
+- [x] T118 [SEO] สร้าง frontend/app/robots.ts (block /admin)
 
 **Checkpoint**: ทดสอบ SEO ด้วย Lighthouse
 

@@ -1,9 +1,12 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { Metadata } from 'next';
 import { api } from '@/lib/api';
 import ArticleGrid from '@/components/news/ArticleGrid';
+import JsonLd, { createWebSiteSchema } from '@/components/seo/JsonLd';
 import { formatDateShort } from '@/lib/utils';
+import { SITE_NAME, SITE_URL, SITE_DESCRIPTION } from '@/lib/constants';
 
 // อินเตอร์เฟซสำหรับบทความที่ใช้ในหน้านี้
 interface ArticleData {
@@ -21,11 +24,61 @@ interface ArticleData {
   };
 }
 
-// Metadata สำหรับ SEO
-export const metadata = {
-  title: 'TechNews - ข่าวเทคโนโลยีล่าสุด',
-  description: 'แหล่งรวมข่าวสารและบทความเทคโนโลยีที่ทันสมัย อัปเดตทุกวัน',
-};
+// Metadata สำหรับ SEO - ใช้ generateMetadata เพื่อรองรับ dynamic metadata
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: {
+      default: `${SITE_NAME} - ข่าวเทคโนโลยีล่าสุด`,
+      template: `%s | ${SITE_NAME}`,
+    },
+    description: SITE_DESCRIPTION,
+    keywords: ['เทคโนโลยี', 'ข่าวไอที', 'Tech News', 'AI', 'Software', 'Startup'],
+    authors: [{ name: SITE_NAME }],
+    creator: SITE_NAME,
+    publisher: SITE_NAME,
+    // Open Graph metadata สำหรับ Facebook, LinkedIn
+    openGraph: {
+      type: 'website',
+      locale: 'th_TH',
+      url: SITE_URL,
+      siteName: SITE_NAME,
+      title: `${SITE_NAME} - ข่าวเทคโนโลยีล่าสุด`,
+      description: SITE_DESCRIPTION,
+      images: [
+        {
+          url: `${SITE_URL}/images/og-default.jpg`,
+          width: 1200,
+          height: 630,
+          alt: SITE_NAME,
+        },
+      ],
+    },
+    // Twitter Card metadata
+    twitter: {
+      card: 'summary_large_image',
+      title: `${SITE_NAME} - ข่าวเทคโนโลยีล่าสุด`,
+      description: SITE_DESCRIPTION,
+      images: [`${SITE_URL}/images/og-default.jpg`],
+      creator: '@technews',
+    },
+    // Alternative canonical URL
+    alternates: {
+      canonical: SITE_URL,
+    },
+    // Robots directive
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-video-preview': -1,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
+    },
+  };
+}
 
 // ฟังก์ชันดึงข้อมูลบทความจาก API
 async function getHomepageData() {
@@ -63,6 +116,20 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-12">
+      {/* JSON-LD Structured Data - WebSite */}
+      <JsonLd
+        data={createWebSiteSchema({
+          name: SITE_NAME,
+          url: SITE_URL,
+          description: SITE_DESCRIPTION,
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: `${SITE_URL}/search?q={search_term_string}`,
+            'query-input': 'required name=search_term_string',
+          },
+        })}
+      />
+
       {/* Hero Section - บทความเด่น */}
       {heroArticle && (
         <section className="container mx-auto px-4">

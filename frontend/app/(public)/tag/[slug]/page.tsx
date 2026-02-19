@@ -1,10 +1,12 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
+import { Metadata } from 'next';
 import { api } from '@/lib/api';
 import { Article, Tag } from '@/types';
 import ArticleGrid from '@/components/news/ArticleGrid';
 import Breadcrumb, { createTagBreadcrumb } from '@/components/news/Breadcrumb';
 import { Tag as TagIcon } from 'lucide-react';
+import { SITE_NAME, SITE_URL } from '@/lib/constants';
 
 // ฟังก์ชันดึงข้อมูลแท็ก
 async function getTag(slug: string): Promise<Tag | null> {
@@ -28,19 +30,53 @@ async function getArticlesByTag(slug: string): Promise<Article[]> {
   }
 }
 
-// Generate metadata แบบ dynamic
-export async function generateMetadata({ params }: { params: { slug: string } }) {
+// Generate metadata แบบ dynamic สำหรับ SEO
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const tag = await getTag(params.slug);
 
+  // ถ้าไม่พบแท็ก
   if (!tag) {
     return {
-      title: 'ไม่พบแท็ก | TechNews',
+      title: `ไม่พบแท็ก | ${SITE_NAME}`,
+      description: 'แท็กที่คุณค้นหาไม่มีอยู่ในระบบ',
     };
   }
 
+  // สร้าง URL เต็มของแท็ก
+  const tagUrl = `${SITE_URL}/tag/${tag.slug}`;
+
   return {
-    title: `แท็ก: ${tag.name} | TechNews`,
+    title: `แท็ก: ${tag.name} | ${SITE_NAME}`,
     description: `บทความที่มีแท็ก ${tag.name}`,
+    keywords: [tag.name, 'เทคโนโลยี', 'ข่าวไอที', 'Tech News'],
+    // Open Graph metadata
+    openGraph: {
+      type: 'website',
+      url: tagUrl,
+      title: `แท็ก: ${tag.name} | ${SITE_NAME}`,
+      description: `บทความที่มีแท็ก ${tag.name}`,
+      siteName: SITE_NAME,
+      locale: 'th_TH',
+      images: [
+        {
+          url: `${SITE_URL}/images/og-default.jpg`,
+          width: 1200,
+          height: 630,
+          alt: SITE_NAME,
+        },
+      ],
+    },
+    // Twitter Card metadata
+    twitter: {
+      card: 'summary_large_image',
+      title: `แท็ก: ${tag.name} | ${SITE_NAME}`,
+      description: `บทความที่มีแท็ก ${tag.name}`,
+      images: [`${SITE_URL}/images/og-default.jpg`],
+    },
+    // Canonical URL
+    alternates: {
+      canonical: tagUrl,
+    },
   };
 }
 

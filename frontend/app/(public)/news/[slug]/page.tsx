@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { Metadata } from 'next';
 import { api } from '@/lib/api';
 import { Article } from '@/types';
 import Breadcrumb, { createArticleBreadcrumb } from '@/components/news/Breadcrumb';
@@ -9,7 +10,12 @@ import ArticleContent from '@/components/news/ArticleContent';
 import YouTubeEmbed from '@/components/news/YouTubeEmbed';
 import RelatedArticles from '@/components/news/RelatedArticles';
 import ViewCounter from '@/components/news/ViewCounter';
+import JsonLd, {
+  createNewsArticleSchema,
+  createBreadcrumbListSchema,
+} from '@/components/seo/JsonLd';
 import { formatDate, formatNumber } from '@/lib/utils';
+import { SITE_NAME, SITE_URL } from '@/lib/constants';
 
 // ฟังก์ชันดึงข้อมูลบทความตาม slug
 async function getArticle(slug: string): Promise<Article | null> {
@@ -31,23 +37,87 @@ async function getRelatedArticles(slug: string): Promise<Article[]> {
   }
 }
 
-// Generate metadata แบบ dynamic
-export async function generateMetadata({ params }: { params: { slug: string } }) {
+// Generate metadata แบบ dynamic สำหรับ SEO
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const article = await getArticle(params.slug);
 
+  // ถ้าไม่พบบทความ
   if (!article) {
     return {
-      title: 'ไม่พบบทความ | TechNews',
+      title: `ไม่พบบทความ | ${SITE_NAME}`,
+      description: 'บทความที่คุณค้นหาไม่มีอยู่ในระบบ',
     };
   }
 
+  // สร้าง URL เต็มของบทความ
+  const articleUrl = `${SITE_URL}/news/${article.slug}`;
+  
+  // สร้าง keywords จาก tags และ category
+  const keywords = [
+    article.category?.name,
+    ...(article.tags?.map((tag) => tag.name) || []),
+    'เทคโนโลยี',
+    'ข่าวไอที',
+  ].filter(Boolean) as string[];
+
   return {
-    title: `${article.title} | TechNews`,
+    title: article.title,
     description: article.excerpt,
+    keywords,
+    authors: article.author ? [{ name: article.author.name }] : undefined,
+    // Open Graph metadata สำหรับ Facebook, LinkedIn
     openGraph: {
+      type: 'article',
+      url: articleUrl,
       title: article.title,
       description: article.excerpt,
-      images: article.imageUrl ? [{ url: article.imageUrl }] : undefined,
+      siteName: SITE_NAME,
+      locale: 'th_TH',
+      publishedTime: article.publishedAt || undefined,
+      authors: article.author?.name ? [article.author.name] : undefined,
+      section: article.category?.name || undefined,
+      tags: article.tags?.map((tag) => tag.name) || undefined,
+      images: article.imageUrl
+        ? [
+            {
+              url: article.imageUrl,
+              width: 1200,
+              height: 630,
+              alt: article.title,
+            },
+          ]
+        : [
+            {
+              url: `${SITE_URL}/images/og-default.jpg`,
+              width: 1200,
+              height: 630,
+              alt: SITE_NAME,
+            },
+          ],
+    },
+    // Twitter Card metadata
+    twitter: {
+      card: 'summary_large_image',
+      title: article.title,
+      description: article.excerpt,
+      images: article.imageUrl ? [article.imageUrl] : [`${SITE_URL}/images/og-default.jpg`],
+      creator: '@technews',
+    },
+    // Canonical URL
+    alternates: {
+      canonical: articleUrl,
+    },
+    // Robots directive
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-video-preview': -1,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
     },
   };
 }
@@ -91,6 +161,41 @@ export default async function ArticleDetailPage({
 
   return (
     <div className="container mx-auto px-4 py-8">
+      {/* JSON-LD Structured Data - NewsArticle */}
+      <JsonLd
+        data={createNewsArticleSchema({
+          headline: article.title,
+          description: article.excerpt,
+          image: article.imageUrl || undefined,
+          datePublished: article.publishedAt || article.createdAt,
+          dateModified: article.updatedAt,
+          author: {
+            name: article.author?.name || 'TechNews Team',
+          },
+          publisher: {
+            name: SITE_NAME,
+            url: SITE_URL,
+            logo: `${SITE_URL}/images/logo.png`,
+          },
+          url: `${SITE_URL}/news/${article.slug}`,
+          articleSection: article.category?.name,
+          keywords: article.tags?.map((tag) => tag.name),
+        })}
+      />
+
+      {/* JSON-LD Structured Data - BreadcrumbList */}
+      <JsonLd
+        data={createBreadcrumbListSchema({
+          items: [
+            { name: 'หน้าแรก', url: SITE_URL },
+            ...(article.category
+              ? [{ name: article.category.name, url: `${SITE_URL}/category/${article.category.slug}` }]
+              : []),
+            { name: article.title, url: `${SITE_URL}/news/${article.slug}` },
+          ],
+        })}
+      />
+
       {/* View Counter - เพิ่มจำนวนการเข้าชม */}
       <ViewCounter slug={params.slug} />
 

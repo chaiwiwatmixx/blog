@@ -1,9 +1,11 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
+import { Metadata } from 'next';
 import { api } from '@/lib/api';
 import { Article, Category } from '@/types';
 import ArticleGrid from '@/components/news/ArticleGrid';
 import Breadcrumb, { createCategoryBreadcrumb } from '@/components/news/Breadcrumb';
+import { SITE_NAME, SITE_URL } from '@/lib/constants';
 
 // ฟังก์ชันดึงข้อมูลหมวดหมู่
 async function getCategory(slug: string): Promise<Category | null> {
@@ -27,19 +29,53 @@ async function getArticlesByCategory(slug: string): Promise<Article[]> {
   }
 }
 
-// Generate metadata แบบ dynamic
-export async function generateMetadata({ params }: { params: { slug: string } }) {
+// Generate metadata แบบ dynamic สำหรับ SEO
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const category = await getCategory(params.slug);
 
+  // ถ้าไม่พบหมวดหมู่
   if (!category) {
     return {
-      title: 'ไม่พบหมวดหมู่ | TechNews',
+      title: `ไม่พบหมวดหมู่ | ${SITE_NAME}`,
+      description: 'หมวดหมู่ที่คุณค้นหาไม่มีอยู่ในระบบ',
     };
   }
 
+  // สร้าง URL เต็มของหมวดหมู่
+  const categoryUrl = `${SITE_URL}/category/${category.slug}`;
+
   return {
-    title: `${category.name} | TechNews`,
+    title: `${category.name} | ${SITE_NAME}`,
     description: category.description || `บทความในหมวดหมู่ ${category.name}`,
+    keywords: [category.name, 'เทคโนโลยี', 'ข่าวไอที', 'Tech News'],
+    // Open Graph metadata
+    openGraph: {
+      type: 'website',
+      url: categoryUrl,
+      title: `${category.name} | ${SITE_NAME}`,
+      description: category.description || `บทความในหมวดหมู่ ${category.name}`,
+      siteName: SITE_NAME,
+      locale: 'th_TH',
+      images: [
+        {
+          url: `${SITE_URL}/images/og-default.jpg`,
+          width: 1200,
+          height: 630,
+          alt: SITE_NAME,
+        },
+      ],
+    },
+    // Twitter Card metadata
+    twitter: {
+      card: 'summary_large_image',
+      title: `${category.name} | ${SITE_NAME}`,
+      description: category.description || `บทความในหมวดหมู่ ${category.name}`,
+      images: [`${SITE_URL}/images/og-default.jpg`],
+    },
+    // Canonical URL
+    alternates: {
+      canonical: categoryUrl,
+    },
   };
 }
 

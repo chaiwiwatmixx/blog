@@ -1,9 +1,11 @@
 import React from 'react';
+import { Metadata } from 'next';
 import { api } from '@/lib/api';
 import { Article } from '@/types';
 import ArticleGrid from '@/components/news/ArticleGrid';
 import SearchBox from '@/components/news/SearchBox';
 import Breadcrumb, { createSearchBreadcrumb } from '@/components/news/Breadcrumb';
+import { SITE_NAME, SITE_URL } from '@/lib/constants';
 
 // ฟังก์ชันค้นหาบทความ
 async function searchArticles(query: string): Promise<Article[]> {
@@ -17,19 +19,53 @@ async function searchArticles(query: string): Promise<Article[]> {
   }
 }
 
-// Generate metadata แบบ dynamic
+// Generate metadata แบบ dynamic สำหรับ SEO
 export async function generateMetadata({
   searchParams,
 }: {
   searchParams: { q?: string };
-}) {
+}): Promise<Metadata> {
   const query = searchParams.q || '';
+  const searchUrl = query ? `${SITE_URL}/search?q=${encodeURIComponent(query)}` : `${SITE_URL}/search`;
 
   return {
-    title: query ? `ผลการค้นหา: "${query}" | TechNews` : 'ค้นหา | TechNews',
+    title: query ? `ผลการค้นหา: "${query}" | ${SITE_NAME}` : `ค้นหา | ${SITE_NAME}`,
     description: query
-      ? `ผลการค้นหาสำหรับ "${query}" บน TechNews`
+      ? `ผลการค้นหาสำหรับ "${query}" บน ${SITE_NAME}`
       : 'ค้นหาข่าวและบทความเทคโนโลยี',
+    keywords: query ? [query, 'ค้นหา', 'เทคโนโลยี'] : ['ค้นหา', 'เทคโนโลยี', 'ข่าวไอที'],
+    // Open Graph metadata
+    openGraph: {
+      type: 'website',
+      url: searchUrl,
+      title: query ? `ผลการค้นหา: "${query}" | ${SITE_NAME}` : `ค้นหา | ${SITE_NAME}`,
+      description: query
+        ? `ผลการค้นหาสำหรับ "${query}" บน ${SITE_NAME}`
+        : 'ค้นหาข่าวและบทความเทคโนโลยี',
+      siteName: SITE_NAME,
+      locale: 'th_TH',
+      images: [
+        {
+          url: `${SITE_URL}/images/og-default.jpg`,
+          width: 1200,
+          height: 630,
+          alt: SITE_NAME,
+        },
+      ],
+    },
+    // Twitter Card metadata
+    twitter: {
+      card: 'summary_large_image',
+      title: query ? `ผลการค้นหา: "${query}" | ${SITE_NAME}` : `ค้นหา | ${SITE_NAME}`,
+      description: query
+        ? `ผลการค้นหาสำหรับ "${query}" บน ${SITE_NAME}`
+        : 'ค้นหาข่าวและบทความเทคโนโลยี',
+      images: [`${SITE_URL}/images/og-default.jpg`],
+    },
+    // Canonical URL
+    alternates: {
+      canonical: searchUrl,
+    },
   };
 }
 
