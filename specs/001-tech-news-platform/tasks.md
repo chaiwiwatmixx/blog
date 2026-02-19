@@ -525,15 +525,15 @@
 
 ### 16.1 Error Handling
 
-- [ ] T142 [FE] สร้าง frontend/app/not-found.tsx (404 page)
-- [ ] T143 [FE] สร้าง frontend/app/error.tsx (Error boundary)
-- [ ] T144 [FE] เพิ่ม loading skeletons ในทุก async components
+- [x] T142 [FE] สร้าง frontend/app/not-found.tsx (404 page)
+- [x] T143 [FE] สร้าง frontend/app/error.tsx (Error boundary)
+- [x] T144 [FE] เพิ่ม loading skeletons ในทุก async components
 
 ### 16.2 Responsive Design
 
-- [ ] T145 [FE] ทดสอบและแก้ไข responsive บน Mobile (320px-767px)
-- [ ] T146 [FE] ทดสอบและแก้ไข responsive บน Tablet (768px-1023px)
-- [ ] T147 [FE] สร้าง mobile hamburger menu ใน Header.tsx
+- [x] T145 [FE] ทดสอบและแก้ไข responsive บน Mobile (320px-767px)
+- [x] T146 [FE] ทดสอบและแก้ไข responsive บน Tablet (768px-1023px)
+- [x] T147 [FE] สร้าง mobile hamburger menu ใน Header.tsx
 
 ### 16.3 Logging
 

@@ -84,3 +84,117 @@ body {
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
 }
+
+/* ========================================
+   Responsive Utilities (Mobile-First)
+   ======================================== */
+
+/* ซ่อน scrollbar แต่ยัง scroll ได้ (สำหรับ horizontal scroll) */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Touch-friendly tap targets (อย่างน้อย 44x44px) */
+.tap-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* ป้องกัน text selection บน interactive elements */
+.no-select {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Smooth scroll สำหรับ anchor links */
+html {
+  scroll-behavior: smooth;
+}
+
+/* ปรับปรุง touch scrolling บน iOS */
+.touch-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Safe area insets สำหรับ devices ที่มี notch */
+@supports (padding: max(0px)) {
+  .safe-area-inset-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  
+  .safe-area-inset-top {
+    padding-top: max(0px, env(safe-area-inset-top));
+  }
+}
+
+/* ========================================
+   Mobile-Specific Styles
+   ======================================== */
+
+/* ปรับขนาด text สำหรับ mobile */
+@media (max-width: 640px) {
+  .prose h1 {
+    @apply text-2xl;
+  }
+  
+  .prose h2 {
+    @apply text-xl;
+  }
+  
+  .prose h3 {
+    @apply text-lg;
+  }
+  
+  /* เพิ่ม touch-friendly spacing */
+  .prose p {
+    @apply mb-3;
+  }
+}
+
+/* ========================================
+   Tablet-Specific Styles
+   ======================================== */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* ปรับ grid สำหรับ tablet */
+  .tablet-grid-2 {
+    @apply grid-cols-2;
+  }
+}
+
+/* ========================================
+   Focus States (Accessibility)
+   ======================================== */
+
+/* Focus visible สำหรับ keyboard navigation */
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-primary-500;
+}
+
+/* ซ่อน focus ring บน mouse click */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ========================================
+   Print Styles
+   ======================================== */
+
+@media print {
+  /* ซ่อน navigation และ ads */
+  nav,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  
+  /* แสดง links */
+  a[href]:after {
+    content: " (" attr(href) ")";
+  }
+}
