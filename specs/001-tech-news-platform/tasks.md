@@ -27,6 +27,9 @@
 | US4 | P2 | Admin จัดการหมวดหมู่ | |
 | US5 | P2 | ดูบทความตามหมวดหมู่ | |
 | US6 | P1 | Admin Login | ✅ |
+| US7 | P1 | **[Course]** Admin เพิ่ม/แก้ไข/ลบ Course + Curriculum | ✅ |
+| US8 | P1 | **[Course]** User ดูรายการ และรายละเอียด Course | ✅ |
+| US9 | P1 | **[Course]** User ค้นหา/กรอง Course | ✅ |
 
 ---
 
@@ -551,6 +554,247 @@
 
 ---
 
+## Phase 17: Course Module — Database 🎯 MVP
+
+**เป้าหมาย**: Course schema พร้อมใช้งานใน PostgreSQL
+
+**User Story**: US7 - Admin จัดการ Course
+
+### 17.1 Course Schema
+
+- [ ] T154 [DB] เพิ่ม Instructor model ใน backend/prisma/schema.prisma
+  - `id, name, bio, avatarUrl, createdAt, updatedAt`
+  - AC: `prisma validate` ผ่าน
+- [ ] T155 [DB] เพิ่ม Course model ใน backend/prisma/schema.prisma
+  - `id, title, slug(unique), shortDescription, fullDescription, price, level(enum), totalDuration, coverImageUrl, instructorId(FK), status(enum: DRAFT/PUBLISHED), publishedAt, sortOrder, createdAt, updatedAt`
+  - AC: relation ไปยัง Instructor ถูกต้อง
+- [ ] T156 [P] [DB] เพิ่ม CourseSection model ใน backend/prisma/schema.prisma
+  - `id, courseId(FK), title, order, createdAt, updatedAt`
+- [ ] T157 [P] [DB] เพิ่ม CourseLesson model ใน backend/prisma/schema.prisma
+  - `id, sectionId(FK), title, durationMinutes, description, order`
+- [ ] T158 [P] [DB] เพิ่ม CourseLearnItem model ใน backend/prisma/schema.prisma
+  - `id, courseId(FK), text, order`
+- [ ] T159 [P] [DB] เพิ่ม CourseAudience model ใน backend/prisma/schema.prisma
+  - `id, courseId(FK), text, order`
+- [ ] T160 [DB] เพิ่ม indexes สำหรับ Course performance ใน schema.prisma
+  - `@@index([slug])`, `@@index([status])`, `@@index([level])`, `@@index([courseId, order])`, `@@index([sectionId, order])`
+
+### 17.2 Migration & Seed
+
+- [ ] T161 [DB] รัน prisma migrate dev สร้าง course migration
+  - AC: migration file สร้างสำเร็จ ไม่มี error
+- [ ] T162 [DB] เพิ่ม seed data สำหรับ Instructor ใน backend/prisma/seed.ts
+  - AC: seed 2-3 instructors พร้อม avatar URL
+- [ ] T163 [DB] เพิ่ม seed data สำหรับ Course + Sections + Lessons ใน backend/prisma/seed.ts
+  - AC: seed 2 courses (1 free, 1 paid) พร้อม sections และ lessons
+
+**Checkpoint**: รัน `prisma studio` → เห็น Course tables ครบ
+
+---
+
+## Phase 18: Course Module — Backend API 🎯 MVP
+
+**เป้าหมาย**: Admin CRUD Course/Section/Lesson ได้ผ่าน API; Public ดูคอร์สได้
+
+**User Story**: US7, US8, US9
+
+### 18.1 Validators
+
+- [ ] T164 [P] [COURSE] สร้าง backend/src/validators/course.ts
+  - `createCourseSchema`, `updateCourseSchema` (Zod)
+  - AC: validate title required, slug pattern `/^[a-z0-9-]+$/`, price >= 0
+- [ ] T165 [P] [COURSE] สร้าง backend/src/validators/instructor.ts
+  - `createInstructorSchema`, `updateInstructorSchema` (Zod)
+  - AC: validate name required, avatarUrl optional URL
+
+### 18.2 Instructor Service & API
+
+- [ ] T166 [COURSE] สร้าง backend/src/services/instructorService.ts
+  - `create(data)`, `findAll()`, `findById(id)`, `update(id, data)`, `delete(id)`
+  - AC: ใช้ Prisma service layer เท่านั้น
+- [ ] T167 [COURSE] สร้าง backend/src/controllers/instructorController.ts
+  - `GET /admin/instructors`, `POST /`, `PUT /:id`, `DELETE /:id`
+- [ ] T168 [COURSE] สร้าง backend/src/routes/instructors.ts (protected by requireAdmin)
+- [ ] T169 [COURSE] ลงทะเบียน instructors routes ใน backend/src/routes/index.ts
+
+### 18.3 Course Service & API
+
+- [ ] T170 [COURSE] สร้าง backend/src/services/courseService.ts
+  - `create(data)`, `update(id, data)`, `delete(id)` (soft: status=ARCHIVED)
+  - `publish(id)`, `unpublish(id)`, `list(filters, pagination)`, `findById(id)`, `findBySlug(slug)`
+  - AC: publish ตั้ง `status=PUBLISHED`, `publishedAt=now()`
+- [ ] T171 [COURSE] สร้าง backend/src/controllers/courseController.ts
+  - Admin CRUD: `GET /`, `POST /`, `GET /:id`, `PUT /:id`, `DELETE /:id`
+  - `POST /:id/publish`, `POST /:id/unpublish`
+- [ ] T172 [COURSE] สร้าง backend/src/routes/courses.ts (admin, protected by requireAdmin)
+- [ ] T173 [COURSE] ลงทะเบียน courses routes ใน backend/src/routes/index.ts
+
+### 18.4 Section & Lesson API
+
+- [ ] T174 [COURSE] เพิ่ม section management endpoints ใน courseController.ts
+  - `GET /:id/sections`, `POST /:id/sections`, `PUT /:id/sections/:sid`, `DELETE /:id/sections/:sid`
+  - AC: order field ถูก recalculate หลัง delete
+- [ ] T175 [COURSE] เพิ่ม lesson management endpoints ใน courseController.ts
+  - `POST /:id/sections/:sid/lessons`, `PUT .../:lid`, `DELETE .../:lid`
+- [ ] T176 [COURSE] เพิ่ม reorder endpoints ใน courseController.ts
+  - `POST /:id/sections/reorder` (body: `{ ids: string[] }`)
+  - `POST /:id/sections/:sid/lessons/reorder`
+  - AC: อัปเดต `order` field ตาม array index
+
+### 18.5 Public Course API
+
+- [ ] T177 [COURSE] เพิ่ม course functions ใน backend/src/services/publicService.ts
+  - `getPublishedCourses(filters, pagination)` — filter: q, level, free (price=0)
+  - `getCourseBySlug(slug)` — include sections + lessons + instructor
+  - `getRelatedCourses(slug, limit)` — same level หรือ latest
+- [ ] T178 [COURSE] เพิ่ม public course endpoints ใน backend/src/controllers/publicController.ts
+  - `GET /public/courses`, `GET /public/courses/:slug`, `GET /public/courses/:slug/related`
+- [ ] T179 [COURSE] ลงทะเบียน course public routes ใน backend/src/routes/public.ts
+
+**Checkpoint**: ทดสอบ `GET /api/v1/public/courses` ผ่าน cURL ได้
+
+---
+
+## Phase 19: Course Module — Admin UI 🎯 MVP
+
+**เป้าหมาย**: Admin จัดการ Course ผ่าน UI ได้ครบ
+
+**User Story**: US7 - Admin จัดการ Course
+
+### 19.1 Types & API Client
+
+- [ ] T180 [P] [COURSE] เพิ่ม Course, Instructor, CourseSection, CourseLesson types ใน frontend/types/index.ts
+  - AC: type ตรงกับ Prisma schema
+- [ ] T181 [P] [COURSE] เพิ่ม course + instructor API functions ใน frontend/lib/api.ts
+  - Admin: `getCourses`, `getCourse`, `createCourse`, `updateCourse`, `deleteCourse`, `publishCourse`, `unpublishCourse`
+  - Admin: `getSections`, `addSection`, `updateSection`, `deleteSection`, `reorderSections`
+  - Admin: `getLessons`, `addLesson`, `updateLesson`, `deleteLesson`, `reorderLessons`
+  - Admin: `getInstructors`, `createInstructor`, `updateInstructor`, `deleteInstructor`
+  - Public: `getPublicCourses`, `getPublicCourse`, `getRelatedCourses`
+
+### 19.2 Instructor Management
+
+- [ ] T182 [COURSE] สร้าง frontend/app/admin/instructors/page.tsx
+  - list table + create form + edit inline + delete confirm
+  - AC: Admin เพิ่ม/แก้ไข/ลบ Instructor ได้ พร้อม avatar URL preview
+
+### 19.3 Course List (Admin)
+
+- [ ] T183 [COURSE] สร้าง frontend/app/admin/courses/page.tsx
+  - table: title, level, status badge, price, sortOrder, actions
+  - AC: filter status, click Edit → /admin/courses/[id]/edit, click Publish/Unpublish ได้
+
+### 19.4 Course Form Components
+
+- [ ] T184 [COURSE] สร้าง frontend/components/admin/CourseBasicForm.tsx
+  - fields: title → auto-slug, shortDescription, coverImageUrl (preview), price, level, totalDuration, format (Online/Video/Workshop)
+  - AC: slug auto-generate จาก title, แก้ไข manual ได้ (reuse slug util pattern)
+- [ ] T185 [COURSE] สร้าง frontend/components/admin/CourseDynamicList.tsx
+  - reusable component สำหรับ bullet-list (learnItems, audience, prerequisites)
+  - AC: เพิ่ม/ลบ item ได้, บันทึก order
+- [ ] T186 [COURSE] สร้าง frontend/components/admin/CurriculumEditor.tsx
+  - nested: Section list → Lesson list ภายใน Section
+  - up/down reorder สำหรับ Section และ Lesson
+  - AC: เพิ่ม/แก้ไข/ลบ Section และ Lesson ได้, reorder API ถูกเรียก
+
+### 19.5 Course Create/Edit Pages
+
+- [ ] T187 [COURSE] สร้าง frontend/app/admin/courses/new/page.tsx
+  - tabs: Basic Info | Description (RichTextEditor ✅ reuse) | Curriculum | Details
+  - AC: บันทึกสำเร็จ → redirect → /admin/courses/[id]/edit
+- [ ] T188 [COURSE] สร้าง frontend/app/admin/courses/[id]/edit/page.tsx
+  - โหลดข้อมูล course เดิม, บันทึก, publish/unpublish button
+  - AC: เปลี่ยนสถานะ Draft ↔ Published ได้, แสดง status badge
+
+**Checkpoint**: Admin สร้าง Course พร้อม Sections/Lessons ได้ครบ
+
+---
+
+## Phase 20: Course Module — Public UI 🎯 MVP
+
+**เป้าหมาย**: User ดูรายการและรายละเอียด Course ได้ครบ
+
+**User Story**: US8, US9
+
+### 20.1 Course Components
+
+- [ ] T189 [P] [COURSE] สร้าง frontend/components/course/CourseCard.tsx
+  - แสดง: cover (next/image), title, price (฿0 = "ฟรี"), level badge, totalDuration, CTA button
+  - AC: click → navigate /courses/[slug]
+- [ ] T190 [P] [COURSE] สร้าง frontend/components/course/CourseLevelBadge.tsx
+  - Beginner (green) / Intermediate (yellow) / Advanced (red)
+- [ ] T191 [P] [COURSE] สร้าง frontend/components/course/CurriculumAccordion.tsx
+  - expand/collapse per section, แสดง lesson title + durationMinutes
+  - AC: แสดง total lesson count และ total duration ที่ section header
+- [ ] T192 [P] [COURSE] สร้าง frontend/components/course/InstructorCard.tsx
+  - avatar (next/image), name, bio (rich text render ✅ reuse ArticleContent pattern)
+- [ ] T193 [P] [COURSE] สร้าง frontend/components/course/RelatedCourses.tsx
+  - แสดง 3-4 CourseCard (✅ reuse)
+  - AC: ถ้าไม่มี related → ไม่แสดง section
+
+### 20.2 Course Pages (SSR)
+
+- [ ] T194 [COURSE] สร้าง frontend/app/(public)/courses/page.tsx (Course list, SSR)
+  - แสดง CourseCard grid, pagination
+  - Suspense + Skeleton while loading
+  - AC: แสดง published courses เท่านั้น, pagination ทำงานถูกต้อง
+- [ ] T195 [COURSE] สร้าง frontend/components/course/CourseFilters.tsx (Client Component)
+  - search input (debounce), level filter dropdown, free/paid toggle
+  - AC: เปลี่ยน filter → อัปเดต URL searchParams → page re-render
+- [ ] T196 [COURSE] สร้าง frontend/app/(public)/courses/[slug]/page.tsx (Course detail, SSR)
+  - cover, title, price, instructor card, shortDesc, what you'll learn, curriculum accordion, target audience, prerequisites, related courses
+  - AC: 404 ถ้า course ไม่ exists หรือ status=DRAFT
+
+**Checkpoint**: User เปิด /courses เห็น list, คลิกดู detail ครบ
+
+---
+
+## Phase 21: Course Module — SEO & Polish 🎯 MVP
+
+**เป้าหมาย**: Course pages SEO-ready พร้อม error handling
+
+**User Story**: US8 (SEO extension)
+
+### 21.1 Meta Tags
+
+- [ ] T197 [P] [SEO] เพิ่ม generateMetadata() ใน frontend/app/(public)/courses/page.tsx
+  - AC: title = "คอร์สเรียน | TechNews", description สั้นๆ
+- [ ] T198 [P] [SEO] เพิ่ม generateMetadata() ใน frontend/app/(public)/courses/[slug]/page.tsx
+  - dynamic title = `${course.title} | TechNews`
+  - description = shortDescription, OG image = coverImageUrl
+  - AC: Next.js `generateMetadata` ทำงาน SSR
+
+### 21.2 Structured Data
+
+- [ ] T199 [SEO] เพิ่ม Course JSON-LD ใน frontend/app/(public)/courses/[slug]/page.tsx
+  - `@type: Course`, `name`, `description`, `provider`, `image`, `offers.price`
+  - AC: valid JSON-LD ตาม schema.org/Course spec (✅ reuse JsonLd.tsx component)
+
+### 21.3 Sitemap & Robots
+
+- [ ] T200 [SEO] อัปเดต frontend/app/sitemap.ts เพิ่ม `/courses/[slug]` entries
+  - AC: published courses ทุกตัวปรากฏใน sitemap (✅ ต่อยอดจาก Blog sitemap)
+- [ ] T201 [SEO] อัปเดต frontend/app/robots.ts block `/admin/courses` และ `/admin/instructors`
+
+### 21.4 Security & Logging
+
+- [ ] T202 [SEC] เพิ่ม HTML sanitization (DOMPurify) สำหรับ `fullDescription` ใน backend/src/services/courseService.ts
+  - AC: sanitize ก่อน save เหมือน articleService.ts (✅ reuse sanitize.ts)
+- [ ] T203 [COURSE] เพิ่ม admin action logging (create/update/delete/publish) ใน backend/src/controllers/courseController.ts
+  - AC: ✅ reuse pino logger pattern จาก articleController.ts
+
+### 21.5 Frontend Polish
+
+- [ ] T204 [P] [FE] เพิ่ม loading skeleton สำหรับ frontend/app/(public)/courses/page.tsx
+  - AC: Skeleton แสดงขณะ SSR loading ป้องกัน CLS
+- [ ] T205 [P] [FE] เพิ่ม loading skeleton สำหรับ frontend/app/(public)/courses/[slug]/page.tsx
+- [ ] T206 [FE] เพิ่ม error boundary + not-found handler ใน frontend/app/(public)/courses/[slug]/page.tsx
+  - AC: slug ไม่มีใน DB → แสดง 404 page พร้อม "คอร์สแนะนำ" section (✅ pattern จาก not-found.tsx)
+
+**Checkpoint**: Lighthouse SEO score > 90 สำหรับ /courses/[slug]
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies
@@ -575,6 +819,18 @@ Phase 12: SEO ──→ Phase 13: Performance ──→ Phase 14: Security
 Phase 15: Testing (Optional)
     ↓
 Phase 16: Polish
+    ↓
+[Course Module]
+    ↓
+Phase 17: Course DB (T154-T163)          ← depends on Phase 16 done
+    ↓
+Phase 18: Course Backend API (T164-T179) ← depends on Phase 17
+    ↓
+Phase 19: Course Admin UI (T180-T188)    ← depends on Phase 18 + Phase 10 (Admin layout)
+    ↓
+Phase 20: Course Public UI (T189-T196)   ← depends on Phase 18 + Phase 7 (FE Setup)
+    ↓
+Phase 21: Course SEO & Polish (T197-T206)← depends on Phase 19 + Phase 20
 ```
 
 ### MVP Scope (User Stories P1)
@@ -589,6 +845,9 @@ Phase 16: Polish
 - Phase 11 (Admin Category/Tag management)
 - Phase 13 (Performance optimization)
 - Phase 15-16 (Testing & Polish)
+
+**Course Module MVP (ทำทั้งหมด)**:
+- Phase 17-21 ทุก task เป็น MVP (display-only, ไม่มี enrollment/payment)
 
 ---
 
@@ -620,6 +879,45 @@ T083 [P] YouTubeEmbed.tsx    ─┤
 T084 [P] RelatedArticles.tsx ─┘
 ```
 
+### Within Phase 17 (Course DB)
+
+```
+T156 [P] CourseSection model   ─┬─→  T160 indexes ─→ T161 migration
+T157 [P] CourseLesson model    ─┤
+T158 [P] CourseLearnItem model ─┤
+T159 [P] CourseAudience model  ─┘
+```
+
+### Within Phase 18 (Course API)
+
+```
+T164 [P] course validator     ─┬─→  T170 courseService.ts
+T165 [P] instructor validator ─┘
+
+T166 instructorService ─→ T167 instructorController (parallel กับ T170-T171)
+```
+
+### Within Phase 19 (Admin UI)
+
+```
+T180 [P] types/index.ts ─┬─→  T182-T188
+T181 [P] api.ts         ─┘
+
+T184 [P] CourseBasicForm    ─┬─→  T187 new/page.tsx
+T185 [P] CourseDynamicList  ─┤
+T186 [P] CurriculumEditor   ─┘
+```
+
+### Within Phase 20 (Public UI)
+
+```
+T189 [P] CourseCard          ─┬─→  T194 courses/page.tsx
+T190 [P] CourseLevelBadge    ─┤
+T191 [P] CurriculumAccordion ─┤
+T192 [P] InstructorCard      ─┤
+T193 [P] RelatedCourses      ─┘
+```
+
 ---
 
 ## Task Summary
@@ -642,7 +940,12 @@ T084 [P] RelatedArticles.tsx ─┘
 | Security | 6 | 6 |
 | Testing | 9 | - |
 | Polish | 12 | 6 |
-| **Total** | **153** | **~118** |
+| **Course DB** | **10** | **10** |
+| **Course Backend API** | **16** | **16** |
+| **Course Admin UI** | **9** | **9** |
+| **Course Public UI** | **8** | **8** |
+| **Course SEO & Polish** | **10** | **10** |
+| **Total** | **206** | **~171** |
 
 ---
 
