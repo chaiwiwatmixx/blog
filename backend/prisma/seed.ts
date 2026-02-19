@@ -69,7 +69,7 @@ OpenAI ได้เปิดตัว GPT-5 อย่างเป็นทาง
 
 ผู้เชี่ยวชาญคาดการณ์ว่า AI จะกลายเป็นเครื่องมือสำคัญในทุกๆ ด้านของชีวิตประจำวัน
     `.trim(),
-    imageUrl: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800',
+    imageUrl: 'https://picsum.photos/seed/gpt5/800/450',
     categorySlug: 'ai-machine-learning',
     tagSlugs: ['chatgpt', 'google'],
     published: true,
@@ -113,7 +113,7 @@ function LikeButton({ postId }) {
 
 React 19 จะเปลี่ยนวิธีการเขียน React apps อย่างสิ้นเชิง!
     `.trim(),
-    imageUrl: 'https://images.unsplash.com/photo-1633356122544-f6031f90521b?w=800',
+    imageUrl: 'https://picsum.photos/seed/react19/800/450',
     categorySlug: 'software-development',
     tagSlugs: ['react', 'typescript'],
     published: true,
@@ -146,7 +146,7 @@ Apple เปิดตัว iPhone 16 Pro Max พร้อมฟีเจอร�
 
 เริ่มต้นที่ 47,900 บาท สำหรับรุ่น 256GB
     `.trim(),
-    imageUrl: 'https://images.unsplash.com/photo-1592750475338-74b7b2104ab0?w=800',
+    imageUrl: 'https://picsum.photos/seed/iphone16/800/450',
     categorySlug: 'hardware-gadgets',
     tagSlugs: ['apple'],
     published: true,
@@ -178,7 +178,7 @@ TechFlow วางแผนขยายธุรกิจไป:
 
 "เราเชื่อในศักยภาพของตลาด Southeast Asia" CEO ของ TechFlow กล่าว
     `.trim(),
-    imageUrl: 'https://images.unsplash.com/photo-1559136555-9303baea7ebd?w=800',
+    imageUrl: 'https://picsum.photos/seed/startup/800/450',
     categorySlug: 'startup-business',
     tagSlugs: ['startup', 'cloud'],
     published: true,
@@ -214,7 +214,7 @@ Chrome เวอร์ชันก่อน 122.0.2365.80 ทุกระบบ�
 
 แนะนำให้อัปเดตทันทีเพื่อป้องกันการถูกโจมตี
     `.trim(),
-    imageUrl: 'https://images.unsplash.com/photo-1563986418-09be423ef849?w=800',
+    imageUrl: 'https://picsum.photos/seed/security/800/450',
     categorySlug: 'security-privacy',
     tagSlugs: ['google', 'open-source'],
     published: true,
@@ -257,7 +257,7 @@ npm install -D typescript@5.4
 
 TypeScript 5.4 จะช่วยให้โค้ดมีความปลอดภัยมากขึ้น!
     `.trim(),
-    imageUrl: 'https://images.unsplash.com/photo-1516116216623-08e3c3c5c3b6?w=800',
+    imageUrl: 'https://picsum.photos/seed/typescript54/800/450',
     categorySlug: 'software-development',
     tagSlugs: ['typescript', 'open-source'],
     published: true,
@@ -298,7 +298,7 @@ Copilot X สามารถรีวิว PR และให้คำแนะ
 - Business: $19/เดือน
 - Enterprise: $39/เดือน
     `.trim(),
-    imageUrl: 'https://images.unsplash.com/photo-1618401471353-b158afe4ce6c?w=800',
+    imageUrl: 'https://picsum.photos/seed/copilotx/800/450',
     categorySlug: 'software-development',
     tagSlugs: ['chatgpt', 'open-source'],
     published: true,
@@ -338,7 +338,7 @@ AWS ประกาศจะเปิด AWS Region ในไทยภายใ�
 
 AWS ลงทุนในไทยมากกว่า 5 พันล้านบาทในช่วง 5 ปีที่ผ่านมา
     `.trim(),
-    imageUrl: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=800',
+    imageUrl: 'https://picsum.photos/seed/awsthailand/800/450',
     categorySlug: 'startup-business',
     tagSlugs: ['cloud', 'startup'],
     published: true,

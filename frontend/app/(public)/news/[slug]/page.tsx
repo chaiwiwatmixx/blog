@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
-import OptimizedImage, { IMAGE_SIZES } from '@/components/ui/OptimizedImage';
+import OptimizedImage from '@/components/ui/OptimizedImage';
+import { IMAGE_SIZES } from '@/lib/image-sizes';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { api } from '@/lib/api';

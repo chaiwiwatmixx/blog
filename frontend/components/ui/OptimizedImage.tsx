@@ -42,7 +42,7 @@ export interface OptimizedImageProps extends Omit<ImageProps, 'onError'> {
 export default function OptimizedImage({
   src,
   alt,
-  fallbackSrc = DEFAULT_PLACEHOLDER,
+  fallbackSrc: _fallbackSrc = DEFAULT_PLACEHOLDER,
   useBlurPlaceholder = true,
   lazy = true,
   className,
@@ -78,29 +78,46 @@ export default function OptimizedImage({
     onErrorComplete?.();
   }, [onErrorComplete]);
 
-  // ถ้ามี error ให้ใช้ fallback
-  const imageSrc = hasError ? fallbackSrc : src;
-
   return (
-    <div className={cn('relative overflow-hidden', className)}>
-      <Image
-        src={imageSrc}
-        alt={alt}
-        className={cn(
-          'transition-opacity duration-300',
-          isLoading ? 'opacity-0' : 'opacity-100'
-        )}
-        loading={loadingValue}
-        priority={priority}
-        onLoad={handleLoad}
-        onError={handleError}
-        {...blurProps}
-        {...props}
-      />
-      
-      {/* Loading skeleton - แสดงขณะรอโหลด */}
-      {isLoading && !hasError && (
-        <div className="absolute inset-0 bg-gray-200 animate-pulse" />
+    <div className="relative overflow-hidden w-full h-full">
+      {hasError ? (
+        <div className="absolute inset-0 bg-gray-200 flex items-center justify-center">
+          <svg
+            className="w-12 h-12 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={1}
+              d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+            />
+          </svg>
+        </div>
+      ) : (
+        <>
+          <Image
+            src={src}
+            alt={alt}
+            className={cn(
+              'transition-opacity duration-300',
+              isLoading ? 'opacity-0' : 'opacity-100',
+              className
+            )}
+            loading={loadingValue}
+            priority={priority}
+            onLoad={handleLoad}
+            onError={handleError}
+            {...blurProps}
+            {...props}
+          />
+          {/* Loading skeleton - แสดงขณะรอโหลด */}
+          {isLoading && (
+            <div className="absolute inset-0 bg-gray-200 animate-pulse" />
+          )}
+        </>
       )}
     </div>
   );
@@ -117,18 +134,4 @@ export function useBlurPlaceholder(_imageUrl: string): string {
   return BLUR_DATA_URL;
 }
 
-/**
- * ค่าคงที่สำหรับขนาดภาพที่ใช้บ่อย
- */
-export const IMAGE_SIZES = {
-  // ขนาดสำหรับการ์ดบทความ
-  CARD: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
-  // ขนาดสำหรับ hero image
-  HERO: '(max-width: 1024px) 100vw, 50vw',
-  // ขนาดสำหรับ thumbnail
-  THUMBNAIL: '160px',
-  // ขนาดสำหรับ featured image ในบทความ
-  FEATURED: '(max-width: 1024px) 100vw, 66vw',
-  // ขนาดสำหรับ sidebar
-  SIDEBAR: '300px',
-} as const;
+export { IMAGE_SIZES } from '@/lib/image-sizes';
