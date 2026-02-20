@@ -16,6 +16,7 @@ export const ROUTES = {
   SEARCH: '/search',
   CATEGORY: '/category',
   TAG: '/tag',
+  COURSES: '/courses', // Public course list
   ADMIN: {
     LOGIN: '/admin/login',
     DASHBOARD: '/admin',
@@ -23,6 +24,10 @@ export const ROUTES = {
     ARTICLES_NEW: '/admin/articles/new',
     CATEGORIES: '/admin/categories',
     TAGS: '/admin/tags',
+    // Course Module (Phase 19)
+    INSTRUCTORS: '/admin/instructors',
+    COURSES: '/admin/courses',
+    COURSES_NEW: '/admin/courses/new',
   },
 } as const;
 
@@ -40,6 +45,10 @@ export const API_ENDPOINTS = {
     FEATURED: '/public/home/featured',
     LATEST: '/public/home/latest',
     POPULAR: '/public/home/popular',
+    // Course Module (Phase 19) - Public APIs
+    COURSES: '/public/courses',
+    COURSE_BY_SLUG: (slug: string) => `/public/courses/${slug}`,
+    COURSE_RELATED: (slug: string) => `/public/courses/${slug}/related`,
   },
   AUTH: {
     LOGIN: '/auth/login',
@@ -55,5 +64,18 @@ export const API_ENDPOINTS = {
     CATEGORY_BY_ID: (id: string) => `/admin/categories/${id}`,
     TAGS: '/admin/tags',
     TAG_BY_ID: (id: string) => `/admin/tags/${id}`,
+    // Course Module (Phase 19)
+    INSTRUCTORS: '/admin/instructors',
+    INSTRUCTOR_BY_ID: (id: string) => `/admin/instructors/${id}`,
+    COURSES: '/admin/courses',
+    COURSE_BY_ID: (id: string) => `/admin/courses/${id}`,
+    COURSE_PUBLISH: (id: string) => `/admin/courses/${id}/publish`,
+    COURSE_UNPUBLISH: (id: string) => `/admin/courses/${id}/unpublish`,
+    COURSE_SECTIONS: (id: string) => `/admin/courses/${id}/sections`,
+    COURSE_SECTION_BY_ID: (courseId: string, sectionId: string) => `/admin/courses/${courseId}/sections/${sectionId}`,
+    COURSE_SECTIONS_REORDER: (id: string) => `/admin/courses/${id}/sections/reorder`,
+    COURSE_LESSONS: (courseId: string, sectionId: string) => `/admin/courses/${courseId}/sections/${sectionId}/lessons`,
+    COURSE_LESSON_BY_ID: (courseId: string, sectionId: string, lessonId: string) => `/admin/courses/${courseId}/sections/${sectionId}/lessons/${lessonId}`,
+    COURSE_LESSONS_REORDER: (courseId: string, sectionId: string) => `/admin/courses/${courseId}/sections/${sectionId}/lessons/reorder`,
   },
 } as const;

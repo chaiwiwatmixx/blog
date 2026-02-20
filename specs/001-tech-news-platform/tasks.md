@@ -663,9 +663,9 @@
 
 ### 19.1 Types & API Client
 
-- [ ] T180 [P] [COURSE] เพิ่ม Course, Instructor, CourseSection, CourseLesson types ใน frontend/types/index.ts
+- [x] T180 [P] [COURSE] เพิ่ม Course, Instructor, CourseSection, CourseLesson types ใน frontend/types/index.ts
   - AC: type ตรงกับ Prisma schema
-- [ ] T181 [P] [COURSE] เพิ่ม course + instructor API functions ใน frontend/lib/api.ts
+- [x] T181 [P] [COURSE] เพิ่ม course + instructor API functions ใน frontend/lib/api.ts
   - Admin: `getCourses`, `getCourse`, `createCourse`, `updateCourse`, `deleteCourse`, `publishCourse`, `unpublishCourse`
   - Admin: `getSections`, `addSection`, `updateSection`, `deleteSection`, `reorderSections`
   - Admin: `getLessons`, `addLesson`, `updateLesson`, `deleteLesson`, `reorderLessons`
@@ -674,13 +674,13 @@
 
 ### 19.2 Instructor Management
 
-- [ ] T182 [COURSE] สร้าง frontend/app/admin/instructors/page.tsx
+- [x] T182 [COURSE] สร้าง frontend/app/admin/instructors/page.tsx
   - list table + create form + edit inline + delete confirm
   - AC: Admin เพิ่ม/แก้ไข/ลบ Instructor ได้ พร้อม avatar URL preview
 
 ### 19.3 Course List (Admin)
 
-- [ ] T183 [COURSE] สร้าง frontend/app/admin/courses/page.tsx
+- [x] T183 [COURSE] สร้าง frontend/app/admin/courses/page.tsx
   - table: title, level, status badge, price, sortOrder, actions
   - AC: filter status, click Edit → /admin/courses/[id]/edit, click Publish/Unpublish ได้
 
