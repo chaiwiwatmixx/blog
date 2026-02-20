@@ -686,23 +686,23 @@
 
 ### 19.4 Course Form Components
 
-- [ ] T184 [COURSE] สร้าง frontend/components/admin/CourseBasicForm.tsx
+- [x] T184 [COURSE] สร้าง frontend/components/admin/CourseBasicForm.tsx
   - fields: title → auto-slug, shortDescription, coverImageUrl (preview), price, level, totalDuration, format (Online/Video/Workshop)
   - AC: slug auto-generate จาก title, แก้ไข manual ได้ (reuse slug util pattern)
-- [ ] T185 [COURSE] สร้าง frontend/components/admin/CourseDynamicList.tsx
+- [x] T185 [COURSE] สร้าง frontend/components/admin/CourseDynamicList.tsx
   - reusable component สำหรับ bullet-list (learnItems, audience, prerequisites)
   - AC: เพิ่ม/ลบ item ได้, บันทึก order
-- [ ] T186 [COURSE] สร้าง frontend/components/admin/CurriculumEditor.tsx
+- [x] T186 [COURSE] สร้าง frontend/components/admin/CurriculumEditor.tsx
   - nested: Section list → Lesson list ภายใน Section
   - up/down reorder สำหรับ Section และ Lesson
   - AC: เพิ่ม/แก้ไข/ลบ Section และ Lesson ได้, reorder API ถูกเรียก
 
 ### 19.5 Course Create/Edit Pages
 
-- [ ] T187 [COURSE] สร้าง frontend/app/admin/courses/new/page.tsx
+- [x] T187 [COURSE] สร้าง frontend/app/admin/courses/new/page.tsx
   - tabs: Basic Info | Description (RichTextEditor ✅ reuse) | Curriculum | Details
   - AC: บันทึกสำเร็จ → redirect → /admin/courses/[id]/edit
-- [ ] T188 [COURSE] สร้าง frontend/app/admin/courses/[id]/edit/page.tsx
+- [x] T188 [COURSE] สร้าง frontend/app/admin/courses/[id]/edit/page.tsx
   - โหลดข้อมูล course เดิม, บันทึก, publish/unpublish button
   - AC: เปลี่ยนสถานะ Draft ↔ Published ได้, แสดง status badge
 
