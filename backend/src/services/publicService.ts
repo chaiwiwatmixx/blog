@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import type { CourseLevel, Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 
 // Service สำหรับจัดการข้อมูลบทความฝั่ง Public (ไม่ต้องล็อกอิน)
@@ -39,6 +39,152 @@ type TagArticlesResult = {
 };
 
 type PublicArticleDetailResult = PublicArticleDetail | null;
+
+// ===== Course (Public) =====
+
+export type PublicCourse = {
+  id: string;
+  title: string;
+  slug: string;
+  shortDescription: string;
+  price: number;
+  level: CourseLevel;
+  totalDuration: string | null;
+  coverImageUrl: string;
+  publishedAt: Date | null;
+  instructor: { id: string; name: string; avatarUrl: string | null };
+  sections: {
+    id: string;
+    title: string;
+    order: number;
+    lessons: { id: string; title: string; durationMinutes: number; description: string | null; order: number }[];
+  }[];
+};
+
+type PublicCourseListResult = {
+  items: PublicCourse[];
+  total: number;
+};
+
+// include สำหรับคอร์ส (ใช้ซ้ำ)
+const publicCourseInclude = {
+  instructor: { select: { id: true, name: true, avatarUrl: true } },
+  sections: {
+    orderBy: { order: 'asc' },
+    include: { lessons: { orderBy: { order: 'asc' } } },
+  },
+} as const satisfies Prisma.CourseInclude;
+
+type PublicCourseRecord = Prisma.CourseGetPayload<{ include: typeof publicCourseInclude }>;
+
+const toPublicCourse = (record: PublicCourseRecord): PublicCourse => ({
+  id: record.id,
+  title: record.title,
+  slug: record.slug,
+  shortDescription: record.shortDescription,
+  price: Number(record.price),
+  level: record.level,
+  totalDuration: record.totalDuration ?? null,
+  coverImageUrl: record.coverImageUrl,
+  publishedAt: record.publishedAt,
+  instructor: record.instructor,
+  sections: record.sections.map(section => ({
+    id: section.id,
+    title: section.title,
+    order: section.order,
+    lessons: section.lessons.map(lesson => ({
+      id: lesson.id,
+      title: lesson.title,
+      durationMinutes: lesson.durationMinutes,
+      description: lesson.description ?? null,
+      order: lesson.order,
+    })),
+  })),
+});
+
+// ดึงคอร์สที่เผยแพร่ (พร้อม filter/pagination)
+export const getPublishedCourses = async (params: {
+  page: number;
+  limit: number;
+  q?: string | undefined;
+  level?: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | undefined;
+  free?: boolean | undefined;
+}): Promise<PublicCourseListResult> => {
+  const { page, limit, q, level, free } = params;
+
+  const where: Prisma.CourseWhereInput = {
+    status: 'PUBLISHED',
+    ...(level ? { level } : {}),
+    ...(typeof free === 'boolean' && free ? { price: 0 } : {}),
+    ...(q
+      ? {
+          OR: [
+            { title: { contains: q, mode: 'insensitive' } },
+            { shortDescription: { contains: q, mode: 'insensitive' } },
+          ],
+        }
+      : {}),
+  };
+
+  const [total, records] = await prisma.$transaction([
+    prisma.course.count({ where }),
+    prisma.course.findMany({
+      where,
+      include: publicCourseInclude,
+      orderBy: [{ sortOrder: 'asc' }, { publishedAt: 'desc' }],
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+  ]);
+
+  return { items: records.map(toPublicCourse), total };
+};
+
+// ดึงรายละเอียดคอร์สด้วย slug (เฉพาะที่ publish แล้ว)
+export const getCourseBySlug = async (slug: string): Promise<PublicCourse | null> => {
+  const course = await prisma.course.findFirst({
+    where: { slug, status: 'PUBLISHED' },
+    include: publicCourseInclude,
+  });
+
+  return course ? toPublicCourse(course) : null;
+};
+
+// หา related course โดยพิจารณาระดับเดียวกัน ถ้าไม่มีใช้ล่าสุด
+export const getRelatedCourses = async (slug: string, limit: number): Promise<PublicCourse[]> => {
+  const current = await prisma.course.findFirst({
+    where: { slug, status: 'PUBLISHED' },
+    select: { id: true, level: true },
+  });
+
+  if (!current) return [];
+
+  const where: Prisma.CourseWhereInput = {
+    status: 'PUBLISHED',
+    slug: { not: slug },
+    ...(current.level ? { level: current.level } : {}),
+  };
+
+  const courses = await prisma.course.findMany({
+    where,
+    include: publicCourseInclude,
+    orderBy: [{ sortOrder: 'asc' }, { publishedAt: 'desc' }],
+    take: limit,
+  });
+
+  // ถ้าไม่มีคอร์สระดับเดียวกัน ให้ fallback เป็นรายการล่าสุด
+  if (courses.length === 0) {
+    const latest = await prisma.course.findMany({
+      where: { status: 'PUBLISHED', slug: { not: slug } },
+      include: publicCourseInclude,
+      orderBy: [{ publishedAt: 'desc' }],
+      take: limit,
+    });
+    return latest.map(toPublicCourse);
+  }
+
+  return courses.map(toPublicCourse);
+};
 
 // include พื้นฐานที่ใช้ซ้ำ (category)
 export const baseInclude = {

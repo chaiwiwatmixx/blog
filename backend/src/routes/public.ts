@@ -1,5 +1,8 @@
 import { Router, type RequestHandler, type Response, type NextFunction } from 'express';
 import {
+  listPublicCoursesHandler,
+  getPublicCourseHandler,
+  relatedCoursesHandler,
   featuredArticlesHandler,
   getPublicArticleHandler,
   incrementArticleViewHandler,
@@ -24,6 +27,8 @@ import {
   slugParamsSchema,
   categoryArticlesQuerySchema,
   tagArticlesQuerySchema,
+  publicListCoursesSchema,
+  relatedCourseQuerySchema,
 } from '../validators/public.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -94,4 +99,14 @@ publicRouter.get(
   validate(slugParamsSchema, 'params'),
   validate(tagArticlesQuerySchema, 'query'),
   asyncHandler(listArticlesByTagHandler),
+);
+
+// Public courses
+publicRouter.get('/courses', validate(publicListCoursesSchema, 'query'), asyncHandler(listPublicCoursesHandler));
+publicRouter.get('/courses/:slug', validate(slugParamsSchema, 'params'), asyncHandler(getPublicCourseHandler));
+publicRouter.get(
+  '/courses/:slug/related',
+  validate(slugParamsSchema, 'params'),
+  validate(relatedCourseQuerySchema, 'query'),
+  asyncHandler(relatedCoursesHandler),
 );

@@ -631,25 +631,25 @@
 
 ### 18.4 Section & Lesson API
 
-- [ ] T174 [COURSE] เพิ่ม section management endpoints ใน courseController.ts
+- [x] T174 [COURSE] เพิ่ม section management endpoints ใน courseController.ts
   - `GET /:id/sections`, `POST /:id/sections`, `PUT /:id/sections/:sid`, `DELETE /:id/sections/:sid`
   - AC: order field ถูก recalculate หลัง delete
-- [ ] T175 [COURSE] เพิ่ม lesson management endpoints ใน courseController.ts
+- [x] T175 [COURSE] เพิ่ม lesson management endpoints ใน courseController.ts
   - `POST /:id/sections/:sid/lessons`, `PUT .../:lid`, `DELETE .../:lid`
-- [ ] T176 [COURSE] เพิ่ม reorder endpoints ใน courseController.ts
+- [x] T176 [COURSE] เพิ่ม reorder endpoints ใน courseController.ts
   - `POST /:id/sections/reorder` (body: `{ ids: string[] }`)
   - `POST /:id/sections/:sid/lessons/reorder`
   - AC: อัปเดต `order` field ตาม array index
 
 ### 18.5 Public Course API
 
-- [ ] T177 [COURSE] เพิ่ม course functions ใน backend/src/services/publicService.ts
+- [x] T177 [COURSE] เพิ่ม course functions ใน backend/src/services/publicService.ts
   - `getPublishedCourses(filters, pagination)` — filter: q, level, free (price=0)
   - `getCourseBySlug(slug)` — include sections + lessons + instructor
   - `getRelatedCourses(slug, limit)` — same level หรือ latest
-- [ ] T178 [COURSE] เพิ่ม public course endpoints ใน backend/src/controllers/publicController.ts
+- [x] T178 [COURSE] เพิ่ม public course endpoints ใน backend/src/controllers/publicController.ts
   - `GET /public/courses`, `GET /public/courses/:slug`, `GET /public/courses/:slug/related`
-- [ ] T179 [COURSE] ลงทะเบียน course public routes ใน backend/src/routes/public.ts
+- [x] T179 [COURSE] ลงทะเบียน course public routes ใน backend/src/routes/public.ts
 
 **Checkpoint**: ทดสอบ `GET /api/v1/public/courses` ผ่าน cURL ได้
 

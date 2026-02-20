@@ -1,4 +1,4 @@
-import { Course, CourseStatus, Prisma } from '@prisma/client';
+import { Course, CourseLesson, CourseSection, CourseStatus, Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { slugify } from '../utils/slug.js';
 import { sanitizeHtml, sanitizePlainText } from '../utils/sanitize.js';
@@ -27,6 +27,20 @@ export type CourseWithRelations = Course & {
   audiences: { id: string; text: string; order: number }[];
 };
 
+// ประเภทข้อมูลสำหรับ Section + Lesson ที่ใช้ในหลายฟังก์ชัน
+export type SectionWithLessons = {
+  id: string;
+  title: string;
+  order: number;
+  lessons: {
+    id: string;
+    title: string;
+    durationMinutes: number;
+    description: string | null;
+    order: number;
+  }[];
+};
+
 const courseInclude = {
   instructor: { select: { id: true, name: true, bio: true, avatarUrl: true } },
   sections: {
@@ -46,6 +60,52 @@ type CourseWithInclude = Prisma.CourseGetPayload<{ include: typeof courseInclude
 const toCourse = (record: CourseWithInclude): CourseWithRelations => ({
   ...record,
 });
+
+// helper: ดึง section ที่ผูกกับ course เพื่อตรวจสอบ ownership
+const findSectionInCourse = async (courseId: string, sectionId: string): Promise<CourseSection | null> => {
+  return prisma.courseSection.findFirst({ where: { id: sectionId, courseId } });
+};
+
+// helper: ดึง lesson ที่ผูกกับ section + course เพื่อความปลอดภัย
+const findLessonInCourse = async (
+  courseId: string,
+  sectionId: string,
+  lessonId: string,
+): Promise<CourseLesson | null> => {
+  return prisma.courseLesson.findFirst({
+    where: { id: lessonId, sectionId, section: { courseId } },
+  });
+};
+
+// helper: จัดเรียง order ของ sections ใหม่ตามข้อมูลใน DB
+const recalcSectionOrder = async (courseId: string): Promise<void> => {
+  const sections = await prisma.courseSection.findMany({
+    where: { courseId },
+    orderBy: { order: 'asc' },
+    select: { id: true },
+  });
+
+  await prisma.$transaction(
+    sections.map((section, index) =>
+      prisma.courseSection.update({ where: { id: section.id }, data: { order: index } }),
+    ),
+  );
+};
+
+// helper: จัดเรียง order ของ lessons ใน section ใหม่
+const recalcLessonOrder = async (sectionId: string): Promise<void> => {
+  const lessons = await prisma.courseLesson.findMany({
+    where: { sectionId },
+    orderBy: { order: 'asc' },
+    select: { id: true },
+  });
+
+  await prisma.$transaction(
+    lessons.map((lesson, index) =>
+      prisma.courseLesson.update({ where: { id: lesson.id }, data: { order: index } }),
+    ),
+  );
+};
 
 const generateUniqueSlug = async (base: string, excludeId?: string): Promise<string> => {
   const baseSlug = slugify(base);
@@ -215,4 +275,196 @@ export const unpublish = async (id: string): Promise<CourseWithRelations | null>
   });
 
   return updated ? toCourse(updated) : null;
+};
+
+// ===== Section APIs =====
+
+export const listSections = async (courseId: string): Promise<SectionWithLessons[] | null> => {
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    include: {
+      sections: {
+        orderBy: { order: 'asc' },
+        include: { lessons: { orderBy: { order: 'asc' } } },
+      },
+    },
+  });
+
+  if (!course) return null;
+  return course.sections;
+};
+
+export const createSection = async (courseId: string, title: string): Promise<SectionWithLessons | null> => {
+  const exists = await prisma.course.findUnique({ where: { id: courseId } });
+  if (!exists) return null;
+
+  const nextOrder = await prisma.courseSection.count({ where: { courseId } });
+
+  const section = await prisma.courseSection.create({
+    data: {
+      title: sanitizePlainText(title),
+      courseId,
+      order: nextOrder,
+    },
+    include: { lessons: { orderBy: { order: 'asc' } } },
+  });
+
+  return section;
+};
+
+export const updateSection = async (
+  courseId: string,
+  sectionId: string,
+  title?: string,
+): Promise<SectionWithLessons | null> => {
+  const section = await findSectionInCourse(courseId, sectionId);
+  if (!section) return null;
+
+  const updated = await prisma.courseSection.update({
+    where: { id: sectionId },
+    data: title !== undefined ? { title: sanitizePlainText(title) } : {},
+    include: { lessons: { orderBy: { order: 'asc' } } },
+  });
+
+  return updated;
+};
+
+export const deleteSection = async (courseId: string, sectionId: string): Promise<{ id: string } | null> => {
+  const section = await findSectionInCourse(courseId, sectionId);
+  if (!section) return null;
+
+  // ลบ lessons ก่อนเพื่อป้องกัน FK
+  await prisma.courseLesson.deleteMany({ where: { sectionId } });
+  await prisma.courseSection.delete({ where: { id: sectionId } });
+
+  await recalcSectionOrder(courseId);
+
+  return { id: sectionId };
+};
+
+export const reorderSections = async (courseId: string, ids: string[]): Promise<SectionWithLessons[] | null> => {
+  const sections = await prisma.courseSection.findMany({ where: { courseId } });
+  if (sections.length === 0) return null;
+
+  const setFromDb = new Set(sections.map(s => s.id));
+  const setFromRequest = new Set(ids);
+
+  if (setFromDb.size !== setFromRequest.size || ids.some(id => !setFromDb.has(id))) {
+    return null;
+  }
+
+  await prisma.$transaction(
+    ids.map((id, index) => prisma.courseSection.update({ where: { id }, data: { order: index } })),
+  );
+
+  const updated = await prisma.courseSection.findMany({
+    where: { courseId },
+    orderBy: { order: 'asc' },
+    include: { lessons: { orderBy: { order: 'asc' } } },
+  });
+
+  return updated;
+};
+
+// ===== Lesson APIs =====
+
+export const createLesson = async (
+  courseId: string,
+  sectionId: string,
+  data: { title: string; durationMinutes?: number; description?: string | null | undefined },
+): Promise<SectionWithLessons | null> => {
+  const section = await findSectionInCourse(courseId, sectionId);
+  if (!section) return null;
+
+  const nextOrder = await prisma.courseLesson.count({ where: { sectionId } });
+
+  await prisma.courseLesson.create({
+    data: {
+      title: sanitizePlainText(data.title),
+      durationMinutes: data.durationMinutes ?? 0,
+      description:
+        data.description === undefined ? null : data.description ? sanitizePlainText(data.description) : null,
+      order: nextOrder,
+      sectionId,
+    },
+  });
+
+  const sectionWithLessons = await prisma.courseSection.findUnique({
+    where: { id: sectionId },
+    include: { lessons: { orderBy: { order: 'asc' } } },
+  });
+
+  return sectionWithLessons;
+};
+
+export const updateLesson = async (
+  courseId: string,
+  sectionId: string,
+  lessonId: string,
+  data: { title?: string | undefined; durationMinutes?: number | undefined; description?: string | null | undefined },
+): Promise<SectionWithLessons | null> => {
+  const lesson = await findLessonInCourse(courseId, sectionId, lessonId);
+  if (!lesson) return null;
+
+  await prisma.courseLesson.update({
+    where: { id: lessonId },
+    data: {
+      ...(data.title !== undefined ? { title: sanitizePlainText(data.title) } : {}),
+      ...(data.durationMinutes !== undefined ? { durationMinutes: data.durationMinutes } : {}),
+      ...(data.description !== undefined
+        ? { description: data.description === null ? null : sanitizePlainText(data.description) }
+        : {}),
+    },
+  });
+
+  const sectionWithLessons = await prisma.courseSection.findUnique({
+    where: { id: sectionId },
+    include: { lessons: { orderBy: { order: 'asc' } } },
+  });
+
+  return sectionWithLessons;
+};
+
+export const deleteLesson = async (
+  courseId: string,
+  sectionId: string,
+  lessonId: string,
+): Promise<{ id: string } | null> => {
+  const lesson = await findLessonInCourse(courseId, sectionId, lessonId);
+  if (!lesson) return null;
+
+  await prisma.courseLesson.delete({ where: { id: lessonId } });
+  await recalcLessonOrder(sectionId);
+
+  return { id: lessonId };
+};
+
+export const reorderLessons = async (
+  courseId: string,
+  sectionId: string,
+  ids: string[],
+): Promise<SectionWithLessons | null> => {
+  const section = await findSectionInCourse(courseId, sectionId);
+  if (!section) return null;
+
+  const lessons = await prisma.courseLesson.findMany({ where: { sectionId } });
+  if (lessons.length === 0) return null;
+
+  const setFromDb = new Set(lessons.map(l => l.id));
+  const setFromRequest = new Set(ids);
+
+  if (setFromDb.size !== setFromRequest.size || ids.some(id => !setFromDb.has(id))) {
+    return null;
+  }
+
+  await prisma.$transaction(
+    ids.map((id, index) => prisma.courseLesson.update({ where: { id }, data: { order: index } })),
+  );
+
+  const updated = await prisma.courseSection.findUnique({
+    where: { id: sectionId },
+    include: { lessons: { orderBy: { order: 'asc' } } },
+  });
+
+  return updated;
 };

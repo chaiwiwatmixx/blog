@@ -10,6 +10,8 @@ import {
   relatedQuerySchema,
   searchQuerySchema,
   slugParamsSchema,
+  publicListCoursesSchema,
+  relatedCourseQuerySchema,
 } from '../validators/public.js';
 import {
   getArticlesByCategorySlug,
@@ -22,12 +24,59 @@ import {
   getRelatedArticles,
   incrementViews,
 } from '../services/publicService.js';
+import { getCourseBySlug, getPublishedCourses, getRelatedCourses } from '../services/publicService.js';
 import { searchArticles } from '../services/searchService.js';
 import { findAll as findAllCategories } from '../services/categoryService.js';
 import { findAll as findAllTags } from '../services/tagService.js';
 
 // Controller สำหรับ Public API (บทความ + การค้นหา)
 type AsyncHandler = (req: Request, res: Response, next: NextFunction) => Promise<void>;
+
+// GET /public/courses
+export const listPublicCoursesHandler: AsyncHandler = async (req, res, next) => {
+  try {
+    const query = publicListCoursesSchema.parse(req.query);
+    const { items, total } = await getPublishedCourses(query);
+    sendSuccess(res, items, { page: query.page, limit: query.limit, total });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /public/courses/:slug
+export const getPublicCourseHandler: AsyncHandler = async (req, res, next) => {
+  try {
+    const { slug } = slugParamsSchema.parse(req.params);
+    const course = await getCourseBySlug(slug);
+    if (!course) {
+      sendError(res, 'COURSE_NOT_FOUND', 'ไม่พบคอร์สที่ต้องการ', 404);
+      return;
+    }
+
+    sendSuccess(res, course);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// GET /public/courses/:slug/related
+export const relatedCoursesHandler: AsyncHandler = async (req, res, next) => {
+  try {
+    const { slug } = slugParamsSchema.parse(req.params);
+    const { limit } = relatedCourseQuerySchema.parse(req.query);
+
+    const exists = await getCourseBySlug(slug);
+    if (!exists) {
+      sendError(res, 'COURSE_NOT_FOUND', 'ไม่พบคอร์สที่ต้องการ', 404);
+      return;
+    }
+
+    const courses = await getRelatedCourses(slug, limit);
+    sendSuccess(res, courses);
+  } catch (error) {
+    next(error);
+  }
+};
 
 // GET /public/articles
 export const listPublicArticlesHandler: AsyncHandler = async (req, res, next) => {
