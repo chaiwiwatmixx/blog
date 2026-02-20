@@ -600,34 +600,34 @@
 
 ### 18.1 Validators
 
-- [ ] T164 [P] [COURSE] สร้าง backend/src/validators/course.ts
+- [x] T164 [P] [COURSE] สร้าง backend/src/validators/course.ts
   - `createCourseSchema`, `updateCourseSchema` (Zod)
   - AC: validate title required, slug pattern `/^[a-z0-9-]+$/`, price >= 0
-- [ ] T165 [P] [COURSE] สร้าง backend/src/validators/instructor.ts
+- [x] T165 [P] [COURSE] สร้าง backend/src/validators/instructor.ts
   - `createInstructorSchema`, `updateInstructorSchema` (Zod)
   - AC: validate name required, avatarUrl optional URL
 
 ### 18.2 Instructor Service & API
 
-- [ ] T166 [COURSE] สร้าง backend/src/services/instructorService.ts
+- [x] T166 [COURSE] สร้าง backend/src/services/instructorService.ts
   - `create(data)`, `findAll()`, `findById(id)`, `update(id, data)`, `delete(id)`
   - AC: ใช้ Prisma service layer เท่านั้น
-- [ ] T167 [COURSE] สร้าง backend/src/controllers/instructorController.ts
+- [x] T167 [COURSE] สร้าง backend/src/controllers/instructorController.ts
   - `GET /admin/instructors`, `POST /`, `PUT /:id`, `DELETE /:id`
-- [ ] T168 [COURSE] สร้าง backend/src/routes/instructors.ts (protected by requireAdmin)
-- [ ] T169 [COURSE] ลงทะเบียน instructors routes ใน backend/src/routes/index.ts
+- [x] T168 [COURSE] สร้าง backend/src/routes/instructors.ts (protected by requireAdmin)
+- [x] T169 [COURSE] ลงทะเบียน instructors routes ใน backend/src/routes/index.ts
 
 ### 18.3 Course Service & API
 
-- [ ] T170 [COURSE] สร้าง backend/src/services/courseService.ts
+- [x] T170 [COURSE] สร้าง backend/src/services/courseService.ts
   - `create(data)`, `update(id, data)`, `delete(id)` (soft: status=ARCHIVED)
   - `publish(id)`, `unpublish(id)`, `list(filters, pagination)`, `findById(id)`, `findBySlug(slug)`
   - AC: publish ตั้ง `status=PUBLISHED`, `publishedAt=now()`
-- [ ] T171 [COURSE] สร้าง backend/src/controllers/courseController.ts
+- [x] T171 [COURSE] สร้าง backend/src/controllers/courseController.ts
   - Admin CRUD: `GET /`, `POST /`, `GET /:id`, `PUT /:id`, `DELETE /:id`
   - `POST /:id/publish`, `POST /:id/unpublish`
-- [ ] T172 [COURSE] สร้าง backend/src/routes/courses.ts (admin, protected by requireAdmin)
-- [ ] T173 [COURSE] ลงทะเบียน courses routes ใน backend/src/routes/index.ts
+- [x] T172 [COURSE] สร้าง backend/src/routes/courses.ts (admin, protected by requireAdmin)
+- [x] T173 [COURSE] ลงทะเบียน courses routes ใน backend/src/routes/index.ts
 
 ### 18.4 Section & Lesson API
 

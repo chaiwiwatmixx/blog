@@ -4,7 +4,6 @@ import { slugify } from '../utils/slug.js';
 import { sanitizeHtml, sanitizePlainText } from '../utils/sanitize.js';
 import type {
   CreateCourseInput,
-  ListCoursesQuery,
   UpdateCourseInput,
 } from '../validators/course.js';
 

@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { sendError, sendSuccess } from '../utils/response.js';
 import { createInstructorSchema, instructorIdSchema, updateInstructorSchema } from '../validators/instructor.js';
-import { create, findAll, findById, remove, update } from '../services/instructorService.js';
+import { create, findAll, remove, update } from '../services/instructorService.js';
 import type { AuthenticatedRequest } from '../middlewares/auth.js';
 import { logAdminAction } from '../utils/logger.js';
 
