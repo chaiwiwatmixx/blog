@@ -562,30 +562,30 @@
 
 ### 17.1 Course Schema
 
-- [ ] T154 [DB] เพิ่ม Instructor model ใน backend/prisma/schema.prisma
+- [x] T154 [DB] เพิ่ม Instructor model ใน backend/prisma/schema.prisma
   - `id, name, bio, avatarUrl, createdAt, updatedAt`
   - AC: `prisma validate` ผ่าน
-- [ ] T155 [DB] เพิ่ม Course model ใน backend/prisma/schema.prisma
+- [x] T155 [DB] เพิ่ม Course model ใน backend/prisma/schema.prisma
   - `id, title, slug(unique), shortDescription, fullDescription, price, level(enum), totalDuration, coverImageUrl, instructorId(FK), status(enum: DRAFT/PUBLISHED), publishedAt, sortOrder, createdAt, updatedAt`
   - AC: relation ไปยัง Instructor ถูกต้อง
-- [ ] T156 [P] [DB] เพิ่ม CourseSection model ใน backend/prisma/schema.prisma
+- [x] T156 [P] [DB] เพิ่ม CourseSection model ใน backend/prisma/schema.prisma
   - `id, courseId(FK), title, order, createdAt, updatedAt`
-- [ ] T157 [P] [DB] เพิ่ม CourseLesson model ใน backend/prisma/schema.prisma
+- [x] T157 [P] [DB] เพิ่ม CourseLesson model ใน backend/prisma/schema.prisma
   - `id, sectionId(FK), title, durationMinutes, description, order`
-- [ ] T158 [P] [DB] เพิ่ม CourseLearnItem model ใน backend/prisma/schema.prisma
+- [x] T158 [P] [DB] เพิ่ม CourseLearnItem model ใน backend/prisma/schema.prisma
   - `id, courseId(FK), text, order`
-- [ ] T159 [P] [DB] เพิ่ม CourseAudience model ใน backend/prisma/schema.prisma
+- [x] T159 [P] [DB] เพิ่ม CourseAudience model ใน backend/prisma/schema.prisma
   - `id, courseId(FK), text, order`
-- [ ] T160 [DB] เพิ่ม indexes สำหรับ Course performance ใน schema.prisma
+- [x] T160 [DB] เพิ่ม indexes สำหรับ Course performance ใน schema.prisma
   - `@@index([slug])`, `@@index([status])`, `@@index([level])`, `@@index([courseId, order])`, `@@index([sectionId, order])`
 
 ### 17.2 Migration & Seed
 
-- [ ] T161 [DB] รัน prisma migrate dev สร้าง course migration
+- [x] T161 [DB] รัน prisma migrate dev สร้าง course migration
   - AC: migration file สร้างสำเร็จ ไม่มี error
-- [ ] T162 [DB] เพิ่ม seed data สำหรับ Instructor ใน backend/prisma/seed.ts
+- [x] T162 [DB] เพิ่ม seed data สำหรับ Instructor ใน backend/prisma/seed.ts
   - AC: seed 2-3 instructors พร้อม avatar URL
-- [ ] T163 [DB] เพิ่ม seed data สำหรับ Course + Sections + Lessons ใน backend/prisma/seed.ts
+- [x] T163 [DB] เพิ่ม seed data สำหรับ Course + Sections + Lessons ใน backend/prisma/seed.ts
   - AC: seed 2 courses (1 free, 1 paid) พร้อม sections และ lessons
 
 **Checkpoint**: รัน `prisma studio` → เห็น Course tables ครบ

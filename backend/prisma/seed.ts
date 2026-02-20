@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt';
-import { PrismaClient } from '@prisma/client';
+import { CourseLevel, CourseStatus, Prisma, PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -45,6 +45,190 @@ const tags = [
   { name: 'Google', slug: 'google' },
   { name: 'Open Source', slug: 'open-source' },
 ] as const;
+
+// ข้อมูล Instructor สำหรับ Course Module
+type SeedInstructor = {
+  name: string;
+  bio: string;
+  avatarUrl: string;
+};
+
+const instructors: SeedInstructor[] = [
+  {
+    name: 'ดร. พิมพ์ชนก วิริยะกุล',
+    bio: 'ผู้เชี่ยวชาญ AI/NLP ที่มีประสบการณ์ด้าน Machine Learning และการประยุกต์ใช้ LLM ในองค์กร',
+    avatarUrl:
+      'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80',
+  },
+  {
+    name: 'ธนา กิจเจริญรุ่งเรือง',
+    bio: 'Cloud Architect ที่โฟกัส FinOps และการออกแบบระบบที่ทนทานต่อการเติบโต',
+    avatarUrl:
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
+  },
+  {
+    name: 'ศศิธร จินดาวงศ์',
+    bio: 'Frontend Lead ที่ชอบสร้าง UI/UX เน้นประสิทธิภาพและการเข้าถึง',
+    avatarUrl:
+      'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80',
+  },
+];
+
+// โครงสร้างข้อมูลคอร์สสำหรับ seed
+type SeedCourse = {
+  title: string;
+  slug: string;
+  shortDescription: string;
+  fullDescription: string;
+  price: string;
+  level: CourseLevel;
+  totalDuration: string;
+  coverImageUrl: string;
+  instructorName: string;
+  status: CourseStatus;
+  publishedAt: Date;
+  sortOrder: number;
+  learnItems: string[];
+  audiences: string[];
+  sections: Array<{
+    title: string;
+    order: number;
+    lessons: Array<{
+      title: string;
+      durationMinutes: number;
+      description: string;
+      order: number;
+    }>;
+  }>;
+};
+
+// คอร์สตัวอย่าง 2 รายการ (ฟรี + เสียเงิน) ครบ relations
+const courses: SeedCourse[] = [
+  {
+    title: 'AI for Beginners: สร้างพื้นฐาน ML ภายใน 4 ชั่วโมง',
+    slug: 'ai-for-beginners',
+    shortDescription: 'ปูพื้นฐาน Machine Learning ตั้งแต่ศูนย์ พร้อม Workshop ใช้โมเดลจริง',
+    fullDescription:
+      'คอร์สเร่งรัดสำหรับผู้เริ่มต้น เรียนรู้พื้นฐาน ML, Workflow การเตรียมข้อมูล, และลองใช้โมเดลสำเร็จรูปแบบปลอดภัย',
+    price: '0',
+    level: CourseLevel.BEGINNER,
+    totalDuration: '4 ชั่วโมง',
+    coverImageUrl: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1200&q=80',
+    instructorName: 'ดร. พิมพ์ชนก วิริยะกุล',
+    status: CourseStatus.PUBLISHED,
+    publishedAt: new Date('2024-04-01T00:00:00Z'),
+    sortOrder: 1,
+    learnItems: [
+      'เข้าใจวงจรชีวิต Machine Learning ตั้งแต่รับโจทย์จน Deploy',
+      'ลองเล่น Pre-trained Model และปรับใช้กับข้อมูลตัวอย่าง',
+      'รู้จักข้อควรระวังด้านความปลอดภัยและข้อมูลส่วนบุคคล',
+    ],
+    audiences: [
+      'ผู้เริ่มต้นที่อยากเข้าใจ AI/ML ภายในเวลาอันสั้น',
+      'Product/PM ที่ต้องการคุยกับทีม Data/AI ได้เข้าใจตรงกัน',
+    ],
+    sections: [
+      {
+        title: 'เริ่มต้นกับ AI/ML',
+        order: 0,
+        lessons: [
+          {
+            title: 'ภาพรวม AI/ML และคำศัพท์ที่ต้องรู้',
+            durationMinutes: 12,
+            description: 'สรุปภาพกว้างและกรอบความคิดพื้นฐาน',
+            order: 0,
+          },
+          {
+            title: 'Data Pipeline แบบย่อ',
+            durationMinutes: 10,
+            description: 'Data cleaning, split train/test, ข้อควรระวัง',
+            order: 1,
+          },
+        ],
+      },
+      {
+        title: 'ลงมือกับโมเดลสำเร็จรูป',
+        order: 1,
+        lessons: [
+          {
+            title: 'ลองใช้ Pre-trained Model บน Notebook',
+            durationMinutes: 18,
+            description: 'สาธิต inference และการปรับแต่ง parameter เบื้องต้น',
+            order: 0,
+          },
+          {
+            title: 'การประเมินโมเดลและข้อจำกัด',
+            durationMinutes: 14,
+            description: 'ดู metric ง่ายๆ และทำความเข้าใจ trade-off',
+            order: 1,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Production-Ready Cloud: ออกแบบระบบให้รอดสเกล',
+    slug: 'production-ready-cloud',
+    shortDescription: 'สอนออกแบบระบบบน Cloud สำหรับเว็บแอป ที่เน้นเสถียร ปลอดภัย และคุมต้นทุน',
+    fullDescription:
+      'เรียนรู้การออกแบบสถาปัตยกรรมบน Cloud, การเลือกบริการให้คุ้มค่า, FinOps พื้นฐาน และแนวทาง Blue-Green deploy แบบง่าย',
+    price: '1990',
+    level: CourseLevel.INTERMEDIATE,
+    totalDuration: '6 ชั่วโมง',
+    coverImageUrl: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80',
+    instructorName: 'ธนา กิจเจริญรุ่งเรือง',
+    status: CourseStatus.PUBLISHED,
+    publishedAt: new Date('2024-05-10T00:00:00Z'),
+    sortOrder: 2,
+    learnItems: [
+      'ออกแบบสถาปัตยกรรม 3-tier บน Cloud อย่างเป็นระบบ',
+      'ตั้งค่า Observability ขั้นพื้นฐาน (Logging, Metrics, Tracing)',
+      'เข้าใจ FinOps เบื้องต้น เพื่อลดค่าใช้จ่ายไม่จำเป็น',
+    ],
+    audiences: [
+      'Backend/DevOps ที่ต้องการออกแบบระบบให้พร้อมสเกล',
+      'Tech Lead ที่ต้องการแนวทาง Production checklist ฉบับย่อ',
+    ],
+    sections: [
+      {
+        title: 'วางสถาปัตยกรรมให้พร้อมสเกล',
+        order: 0,
+        lessons: [
+          {
+            title: 'เลือกบริการให้ตรงโจทย์ (Compute, DB, Cache, CDN)',
+            durationMinutes: 22,
+            description: 'เกณฑ์เลือกบริการและข้อแลกเปลี่ยนด้านต้นทุน',
+            order: 0,
+          },
+          {
+            title: 'Blueprint อ้างอิงสำหรับ Web App',
+            durationMinutes: 18,
+            description: 'แผนผังสถาปัตยกรรมตัวอย่างที่พร้อมนำไปใช้',
+            order: 1,
+          },
+        ],
+      },
+      {
+        title: 'Observability + FinOps เบื้องต้น',
+        order: 1,
+        lessons: [
+          {
+            title: 'ตั้ง Logging/Tracing ขั้นแรกให้พอใช้งาน',
+            durationMinutes: 16,
+            description: 'เลือกเครื่องมือและจุดที่ควรเก็บข้อมูล',
+            order: 0,
+          },
+          {
+            title: 'FinOps 101: มองต้นทุนให้ครบ',
+            durationMinutes: 14,
+            description: 'เทคนิคอ่านบิลและลดค่าใช้จ่ายที่ไม่จำเป็น',
+            order: 1,
+          },
+        ],
+      },
+    ],
+  },
+];
 
 // Mock articles data
 const mockArticles = [
@@ -443,6 +627,93 @@ async function main(): Promise<void> {
 
   const categoryMap = new Map(allCategories.map((c) => [c.slug, c.id]));
   const tagMap = new Map(allTags.map((t) => [t.slug, t.id]));
+
+  // === Seed Instructor สำหรับ Course Module (หา-อัปเดตตามชื่อ เพื่อหลีกเลี่ยงข้อมูลซ้ำ)
+  const instructorMap = new Map<string, string>();
+  for (const instructor of instructors) {
+    const existing = await prisma.instructor.findFirst({ where: { name: instructor.name } });
+    const saved = existing
+      ? await prisma.instructor.update({
+          where: { id: existing.id },
+          data: {
+            bio: instructor.bio,
+            avatarUrl: instructor.avatarUrl,
+          },
+        })
+      : await prisma.instructor.create({ data: instructor });
+    instructorMap.set(instructor.name, saved.id);
+  }
+
+  // helper สำหรับสร้างข้อมูลคอร์สพร้อม nested relations
+  const buildCourseData = (
+    course: (typeof courses)[number],
+    instructorId: string,
+  ): Prisma.CourseCreateInput => ({
+    title: course.title,
+    slug: course.slug,
+    shortDescription: course.shortDescription,
+    fullDescription: course.fullDescription,
+    price: new Prisma.Decimal(course.price),
+    level: course.level,
+    totalDuration: course.totalDuration,
+    coverImageUrl: course.coverImageUrl,
+    instructor: { connect: { id: instructorId } },
+    status: course.status,
+    publishedAt: course.publishedAt,
+    sortOrder: course.sortOrder,
+    learnItems: {
+      create: course.learnItems.map((text, index) => ({ text, order: index })),
+    },
+    audiences: {
+      create: course.audiences.map((text, index) => ({ text, order: index })),
+    },
+    sections: {
+      create: course.sections.map((section) => ({
+        title: section.title,
+        order: section.order,
+        lessons: {
+          create: section.lessons.map((lesson) => ({
+            title: lesson.title,
+            durationMinutes: lesson.durationMinutes,
+            description: lesson.description,
+            order: lesson.order,
+          })),
+        },
+      })),
+    },
+  });
+
+  // === Seed Course + Sections + Lessons + Bullet Lists
+  for (const course of courses) {
+    const instructorId = instructorMap.get(course.instructorName);
+    if (!instructorId) {
+      console.warn(`Instructor not found for course: ${course.title}`);
+      continue;
+    }
+
+    const existingCourse = await prisma.course.findUnique({ where: { slug: course.slug } });
+    if (existingCourse) {
+      // ลบข้อมูลลูกก่อนเพื่อป้องกัน FK constraint
+      const sectionIds = await prisma.courseSection.findMany({
+        where: { courseId: existingCourse.id },
+        select: { id: true },
+      });
+      const sectionIdList = sectionIds.map((s) => s.id);
+      if (sectionIdList.length > 0) {
+        await prisma.courseLesson.deleteMany({ where: { sectionId: { in: sectionIdList } } });
+      }
+      await prisma.courseSection.deleteMany({ where: { courseId: existingCourse.id } });
+      await prisma.courseLearnItem.deleteMany({ where: { courseId: existingCourse.id } });
+      await prisma.courseAudience.deleteMany({ where: { courseId: existingCourse.id } });
+
+      await prisma.course.update({
+        where: { id: existingCourse.id },
+        data: buildCourseData(course, instructorId),
+      });
+    } else {
+      await prisma.course.create({ data: buildCourseData(course, instructorId) });
+    }
+  }
 
   // Seed articles
   let articlesCreated = 0;

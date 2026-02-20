@@ -115,3 +115,128 @@ model ArticleTag {
   @@id([articleId, tagId])
   @@map("article_tags")
 }
+
+// ============================================
+// Course Module (Phase 17)
+// เพิ่ม schema สำหรับคอร์สเรียน (Display-only)
+// ============================================
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED // ใช้สำหรับ soft delete ตามรัฐธรรมนูญ
+}
+
+model Instructor {
+  id        String   @id @default(cuid())
+  name      String
+  bio       String?  @db.Text
+  avatarUrl String?
+
+  courses Course[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("instructors")
+}
+
+model Course {
+  id               String       @id @default(cuid())
+  title            String
+  slug             String       @unique
+  shortDescription String
+  fullDescription  String?      @db.Text
+  price            Decimal      @default(0)
+  level            CourseLevel
+  totalDuration    String?
+  coverImageUrl    String
+
+  instructorId String
+  instructor   Instructor  @relation(fields: [instructorId], references: [id])
+
+  status      CourseStatus @default(DRAFT)
+  publishedAt DateTime?
+  sortOrder   Int          @default(0)
+
+  sections   CourseSection[]
+  learnItems CourseLearnItem[]
+  audiences  CourseAudience[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([slug])
+  @@index([status])
+  @@index([level])
+  @@map("courses")
+}
+
+model CourseSection {
+  id       String @id @default(cuid())
+  courseId String
+  title    String
+  order    Int
+
+  course  Course         @relation(fields: [courseId], references: [id])
+  lessons CourseLesson[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([courseId, order])
+  @@map("course_sections")
+}
+
+model CourseLesson {
+  id              String @id @default(cuid())
+  sectionId       String
+  title           String
+  durationMinutes Int    @default(0)
+  description     String?
+  order           Int
+
+  section CourseSection @relation(fields: [sectionId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sectionId, order])
+  @@map("course_lessons")
+}
+
+model CourseLearnItem {
+  id       String @id @default(cuid())
+  courseId String
+  text     String
+  order    Int
+
+  course Course @relation(fields: [courseId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([courseId, order])
+  @@map("course_learn_items")
+}
+
+model CourseAudience {
+  id       String @id @default(cuid())
+  courseId String
+  text     String
+  order    Int
+
+  course Course @relation(fields: [courseId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([courseId, order])
+  @@map("course_audiences")
+}
