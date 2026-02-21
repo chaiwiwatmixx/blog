@@ -718,30 +718,30 @@
 
 ### 20.1 Course Components
 
-- [ ] T189 [P] [COURSE] สร้าง frontend/components/course/CourseCard.tsx
+- [x] T189 [P] [COURSE] สร้าง frontend/components/course/CourseCard.tsx
   - แสดง: cover (next/image), title, price (฿0 = "ฟรี"), level badge, totalDuration, CTA button
   - AC: click → navigate /courses/[slug]
-- [ ] T190 [P] [COURSE] สร้าง frontend/components/course/CourseLevelBadge.tsx
+- [x] T190 [P] [COURSE] สร้าง frontend/components/course/CourseLevelBadge.tsx
   - Beginner (green) / Intermediate (yellow) / Advanced (red)
-- [ ] T191 [P] [COURSE] สร้าง frontend/components/course/CurriculumAccordion.tsx
+- [x] T191 [P] [COURSE] สร้าง frontend/components/course/CurriculumAccordion.tsx
   - expand/collapse per section, แสดง lesson title + durationMinutes
   - AC: แสดง total lesson count และ total duration ที่ section header
-- [ ] T192 [P] [COURSE] สร้าง frontend/components/course/InstructorCard.tsx
+- [x] T192 [P] [COURSE] สร้าง frontend/components/course/InstructorCard.tsx
   - avatar (next/image), name, bio (rich text render ✅ reuse ArticleContent pattern)
-- [ ] T193 [P] [COURSE] สร้าง frontend/components/course/RelatedCourses.tsx
+- [x] T193 [P] [COURSE] สร้าง frontend/components/course/RelatedCourses.tsx
   - แสดง 3-4 CourseCard (✅ reuse)
   - AC: ถ้าไม่มี related → ไม่แสดง section
 
 ### 20.2 Course Pages (SSR)
 
-- [ ] T194 [COURSE] สร้าง frontend/app/(public)/courses/page.tsx (Course list, SSR)
+- [x] T194 [COURSE] สร้าง frontend/app/(public)/courses/page.tsx (Course list, SSR)
   - แสดง CourseCard grid, pagination
   - Suspense + Skeleton while loading
   - AC: แสดง published courses เท่านั้น, pagination ทำงานถูกต้อง
-- [ ] T195 [COURSE] สร้าง frontend/components/course/CourseFilters.tsx (Client Component)
+- [x] T195 [COURSE] สร้าง frontend/components/course/CourseFilters.tsx (Client Component)
   - search input (debounce), level filter dropdown, free/paid toggle
   - AC: เปลี่ยน filter → อัปเดต URL searchParams → page re-render
-- [ ] T196 [COURSE] สร้าง frontend/app/(public)/courses/[slug]/page.tsx (Course detail, SSR)
+- [x] T196 [COURSE] สร้าง frontend/app/(public)/courses/[slug]/page.tsx (Course detail, SSR)
   - cover, title, price, instructor card, shortDesc, what you'll learn, curriculum accordion, target audience, prerequisites, related courses
   - AC: 404 ถ้า course ไม่ exists หรือ status=DRAFT
 
