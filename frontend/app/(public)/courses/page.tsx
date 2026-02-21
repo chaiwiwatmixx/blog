@@ -4,11 +4,61 @@ import CourseCard from '@/components/course/CourseCard';
 import CourseFilters from '@/components/course/CourseFilters';
 import { Course, ApiResponse, PaginationMeta, CourseLevel } from '@/types';
 
-// Metadata สำหรับ SEO
-export const metadata: Metadata = {
-  title: 'คอร์สเรียน | TechNews',
-  description: 'รวมคอร์สเรียนออนไลน์ด้านเทคโนโลยี พัฒนาทักษะด้วยคอร์สคุณภาพจากผู้เชี่ยวชาญ',
-};
+// Props ของ page
+interface CoursesPageProps {
+  searchParams: Promise<{
+    page?: string;
+    q?: string;
+    level?: CourseLevel;
+    free?: string;
+  }>;
+}
+
+// Generate metadata สำหรับ SEO (แบบ dynamic ตาม search params)
+export async function generateMetadata({
+  searchParams,
+}: CoursesPageProps): Promise<Metadata> {
+  const params = await searchParams;
+  const q = params.q;
+  const level = params.level;
+  const free = params.free === 'true';
+
+  // สร้าง title ตาม filter
+  let title = 'คอร์สเรียน | TechNews';
+  let description = 'รวมคอร์สเรียนออนไลน์ด้านเทคโนโลยี พัฒนาทักษะด้วยคอร์สคุณภาพจากผู้เชี่ยวชาญ';
+
+  if (q) {
+    title = `ค้นหา "${q}" - คอร์สเรียน | TechNews`;
+    description = `ผลการค้นหาคอร์สเรียน "${q}" บน TechNews - เรียนรู้ทักษะด้านเทคโนโลยีที่จำเป็น`;
+  } else if (level) {
+    const levelLabels: Record<string, string> = {
+      BEGINNER: 'ระดับเริ่มต้น',
+      INTERMEDIATE: 'ระดับกลาง',
+      ADVANCED: 'ระดับสูง',
+    };
+    title = `คอร์ส${levelLabels[level] || ''} | TechNews`;
+    description = `คอร์สเรียน${levelLabels[level] || ''} ด้านเทคโนโลยี - พัฒนาทักษะให้เติบโตในอาชีพ`;
+  } else if (free) {
+    title = 'คอร์สเรียนฟรี | TechNews';
+    description = 'คอร์สเรียนออนไลน์ฟรีด้านเทคโนโลยี - เริ่มต้นเรียนรู้ได้ทันทีไม่มีค่าใช้จ่าย';
+  }
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      url: 'https://technews.example.com/courses',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+    },
+  };
+}
 
 // ฟังก์ชันดึงข้อมูลคอร์ส (SSR)
 async function getCourses(params: {

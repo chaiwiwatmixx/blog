@@ -25,6 +25,12 @@ interface TagSitemap {
   updatedAt: string;
 }
 
+// อินเตอร์เฟซสำหรับข้อมูลคอร์ส
+interface CourseSitemap {
+  slug: string;
+  updatedAt: string;
+}
+
 /**
  * ดึงบทความที่เผยแพร่แล้วสำหรับ sitemap
  */
@@ -71,15 +77,31 @@ async function getTags(): Promise<TagSitemap[]> {
 }
 
 /**
+ * ดึงคอร์สที่เผยแพร่แล้วสำหรับ sitemap
+ */
+async function getPublishedCourses(): Promise<CourseSitemap[]> {
+  try {
+    const response = await api.get('/public/courses?limit=1000');
+    return (response.data.data || []).map((course: CourseSitemap) => ({
+      slug: course.slug,
+      updatedAt: course.updatedAt,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+/**
  * สร้าง sitemap entries
  * Next.js จะเรียกฟังก์ชันนี้โดยอัตโนมัติ
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // ดึงข้อมูลทั้งหมดพร้อมกัน
-  const [articles, categories, tags] = await Promise.all([
+  const [articles, categories, tags, courses] = await Promise.all([
     getPublishedArticles(),
     getCategories(),
     getTags(),
+    getPublishedCourses(),
   ]);
 
   // วันที่ปัจจุบันสำหรับ static pages
@@ -104,6 +126,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: 'daily',
       priority: 0.7,
+    },
+    {
+      url: `${SITE_URL}/courses`,
+      lastModified: now,
+      changeFrequency: 'daily',
+      priority: 0.8,
     },
   ];
 
@@ -131,6 +159,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
+  // Course pages - หน้าคอร์สเรียน
+  const coursePages: MetadataRoute.Sitemap = courses.map((course) => ({
+    url: `${SITE_URL}/courses/${course.slug}`,
+    lastModified: new Date(course.updatedAt),
+    changeFrequency: 'weekly' as const,
+    priority: 0.7,
+  }));
+
   // รวมทุกหน้าเข้าด้วยกัน
-  return [...staticPages, ...articlePages, ...categoryPages, ...tagPages];
+  return [...staticPages, ...articlePages, ...categoryPages, ...tagPages, ...coursePages];
 }

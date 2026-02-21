@@ -84,6 +84,30 @@ export interface BreadcrumbListData {
   items: BreadcrumbItem[];
 }
 
+/** Course Schema - สำหรับคอร์สเรียนออนไลน์ */
+export interface CourseData {
+  name: string;
+  description: string;
+  image?: string;
+  provider: {
+    name: string;
+    url: string;
+  };
+  offers?: {
+    price: string;
+    priceCurrency: string;
+    availability: string;
+  };
+  instructor?: {
+    name: string;
+    description?: string;
+    image?: string;
+  };
+  totalDuration?: string;
+  educationalLevel?: string;
+  url: string;
+}
+
 // ============================================
 // Helper Functions สำหรับสร้าง JSON-LD Objects
 // ============================================
@@ -195,6 +219,62 @@ export function createBreadcrumbListSchema(data: BreadcrumbListData) {
     '@type': 'BreadcrumbList',
     itemListElement,
   };
+}
+
+/**
+ * สร้าง Course JSON-LD object
+ * ใช้สำหรับคอร์สเรียนออนไลน์ตาม schema.org/Course
+ */
+export function createCourseSchema(data: CourseData) {
+  const schema: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Course',
+    name: data.name,
+    description: data.description,
+    provider: {
+      '@type': 'Organization',
+      name: data.provider.name,
+      url: data.provider.url,
+    },
+    url: data.url,
+  };
+
+  // เพิ่มรูปภาพถ้ามี
+  if (data.image) {
+    schema.image = data.image;
+  }
+
+  // เพิ่มข้อมูลราคาและข้อเสนอ
+  if (data.offers) {
+    schema.offers = {
+      '@type': 'Offer',
+      price: data.offers.price,
+      priceCurrency: data.offers.priceCurrency,
+      availability: data.offers.availability,
+    };
+  }
+
+  // เพิ่มข้อมูลผู้สอน
+  if (data.instructor) {
+    schema.instructor = {
+      '@type': 'Person',
+      name: data.instructor.name,
+      ...(data.instructor.description && { description: data.instructor.description }),
+      ...(data.instructor.image && { image: data.instructor.image }),
+    };
+  }
+
+  // เพิ่มระยะเวลารวม
+  if (data.totalDuration) {
+    schema.timeRequired = data.totalDuration;
+  }
+
+  // เพิ่มระดับการศึกษา
+  if (data.educationalLevel) {
+    schema.educationalLevel = data.educationalLevel;
+  }
+
+  return schema;
 }
 
 // ============================================

@@ -6,8 +6,10 @@ import CourseLevelBadge from '@/components/course/CourseLevelBadge';
 import CurriculumAccordion from '@/components/course/CurriculumAccordion';
 import InstructorCard from '@/components/course/InstructorCard';
 import RelatedCourses from '@/components/course/RelatedCourses';
+import JsonLd, { createCourseSchema, createBreadcrumbListSchema } from '@/components/seo/JsonLd';
 import { Course, ApiResponse } from '@/types';
 import { IMAGE_SIZES } from '@/lib/image-sizes';
+import { SITE_URL } from '@/lib/constants';
 
 // ฟังก์ชันดึงข้อมูลคอร์สจาก slug
 async function getCourse(slug: string): Promise<Course | null> {
@@ -137,7 +139,47 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
     ? [...course.audiences].sort((a, b) => a.order - b.order)
     : [];
 
+  // สร้าง JSON-LD structured data สำหรับ Course
+  const courseSchema = createCourseSchema({
+    name: course.title,
+    description: course.shortDescription,
+    image: course.coverImageUrl || undefined,
+    provider: {
+      name: 'TechNews',
+      url: SITE_URL,
+    },
+    offers: {
+      price: course.price.toString(),
+      priceCurrency: 'THB',
+      availability: isFree ? 'https://schema.org/InStock' : 'https://schema.org/InStock',
+    },
+    instructor: course.instructor
+      ? {
+          name: course.instructor.name,
+          description: course.instructor.bio || undefined,
+          image: course.instructor.avatarUrl || undefined,
+        }
+      : undefined,
+    totalDuration: course.totalDuration || undefined,
+    educationalLevel: course.level,
+    url: `${SITE_URL}/courses/${slug}`,
+  });
+
+  // สร้าง BreadcrumbList JSON-LD
+  const breadcrumbSchema = createBreadcrumbListSchema({
+    items: [
+      { name: 'หน้าแรก', url: SITE_URL },
+      { name: 'คอร์สเรียน', url: `${SITE_URL}/courses` },
+      { name: course.title, url: `${SITE_URL}/courses/${slug}` },
+    ],
+  });
+
   return (
+    <>
+      {/* Structured Data - JSON-LD */}
+      <JsonLd data={courseSchema} />
+      <JsonLd data={breadcrumbSchema} />
+      
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-primary-900 to-primary-700 text-white">
@@ -340,5 +382,6 @@ export default async function CourseDetailPage({ params }: CourseDetailPageProps
         )}
       </section>
     </div>
+    </>
   );
 }

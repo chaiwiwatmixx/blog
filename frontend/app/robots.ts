@@ -23,6 +23,8 @@ export default function robots(): MetadataRoute.Robots {
         // ห้าม crawl หน้า admin และ API routes
         disallow: [
           '/admin/',
+          '/admin/courses',
+          '/admin/instructors',
           '/api/',
         ],
       },
@@ -30,7 +32,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: 'Googlebot',
         allow: '/',
-        disallow: ['/admin/', '/api/'],
+        disallow: ['/admin/', '/admin/courses', '/admin/instructors', '/api/'],
       },
     ],
     // ตำแหน่ง sitemap

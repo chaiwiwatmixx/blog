@@ -757,38 +757,38 @@
 
 ### 21.1 Meta Tags
 
-- [ ] T197 [P] [SEO] เพิ่ม generateMetadata() ใน frontend/app/(public)/courses/page.tsx
+- [x] T197 [P] [SEO] เพิ่ม generateMetadata() ใน frontend/app/(public)/courses/page.tsx
   - AC: title = "คอร์สเรียน | TechNews", description สั้นๆ
-- [ ] T198 [P] [SEO] เพิ่ม generateMetadata() ใน frontend/app/(public)/courses/[slug]/page.tsx
+- [x] T198 [P] [SEO] เพิ่ม generateMetadata() ใน frontend/app/(public)/courses/[slug]/page.tsx
   - dynamic title = `${course.title} | TechNews`
   - description = shortDescription, OG image = coverImageUrl
   - AC: Next.js `generateMetadata` ทำงาน SSR
 
 ### 21.2 Structured Data
 
-- [ ] T199 [SEO] เพิ่ม Course JSON-LD ใน frontend/app/(public)/courses/[slug]/page.tsx
+- [x] T199 [SEO] เพิ่ม Course JSON-LD ใน frontend/app/(public)/courses/[slug]/page.tsx
   - `@type: Course`, `name`, `description`, `provider`, `image`, `offers.price`
   - AC: valid JSON-LD ตาม schema.org/Course spec (✅ reuse JsonLd.tsx component)
 
 ### 21.3 Sitemap & Robots
 
-- [ ] T200 [SEO] อัปเดต frontend/app/sitemap.ts เพิ่ม `/courses/[slug]` entries
+- [x] T200 [SEO] อัปเดต frontend/app/sitemap.ts เพิ่ม `/courses/[slug]` entries
   - AC: published courses ทุกตัวปรากฏใน sitemap (✅ ต่อยอดจาก Blog sitemap)
-- [ ] T201 [SEO] อัปเดต frontend/app/robots.ts block `/admin/courses` และ `/admin/instructors`
+- [x] T201 [SEO] อัปเดต frontend/app/robots.ts block `/admin/courses` และ `/admin/instructors`
 
 ### 21.4 Security & Logging
 
-- [ ] T202 [SEC] เพิ่ม HTML sanitization (DOMPurify) สำหรับ `fullDescription` ใน backend/src/services/courseService.ts
+- [x] T202 [SEC] เพิ่ม HTML sanitization (DOMPurify) สำหรับ `fullDescription` ใน backend/src/services/courseService.ts
   - AC: sanitize ก่อน save เหมือน articleService.ts (✅ reuse sanitize.ts)
-- [ ] T203 [COURSE] เพิ่ม admin action logging (create/update/delete/publish) ใน backend/src/controllers/courseController.ts
+- [x] T203 [COURSE] เพิ่ม admin action logging (create/update/delete/publish) ใน backend/src/controllers/courseController.ts
   - AC: ✅ reuse pino logger pattern จาก articleController.ts
 
 ### 21.5 Frontend Polish
 
-- [ ] T204 [P] [FE] เพิ่ม loading skeleton สำหรับ frontend/app/(public)/courses/page.tsx
+- [x] T204 [P] [FE] เพิ่ม loading skeleton สำหรับ frontend/app/(public)/courses/page.tsx
   - AC: Skeleton แสดงขณะ SSR loading ป้องกัน CLS
-- [ ] T205 [P] [FE] เพิ่ม loading skeleton สำหรับ frontend/app/(public)/courses/[slug]/page.tsx
-- [ ] T206 [FE] เพิ่ม error boundary + not-found handler ใน frontend/app/(public)/courses/[slug]/page.tsx
+- [x] T205 [P] [FE] เพิ่ม loading skeleton สำหรับ frontend/app/(public)/courses/[slug]/page.tsx
+- [x] T206 [FE] เพิ่ม error boundary + not-found handler ใน frontend/app/(public)/courses/[slug]/page.tsx
   - AC: slug ไม่มีใน DB → แสดง 404 page พร้อม "คอร์สแนะนำ" section (✅ pattern จาก not-found.tsx)
 
 **Checkpoint**: Lighthouse SEO score > 90 สำหรับ /courses/[slug]
