@@ -1,47 +1,73 @@
-# Dependencies
+# ══════════════════════════════════════════════════════════════
+# TechNews Platform — .gitignore
+# ══════════════════════════════════════════════════════════════
+
+# ── Dependencies ──
 node_modules/
 .pnpm-store/
 
-# Build outputs
+# ── Build outputs ──
 dist/
 build/
 .next/
 out/
 
-# Environment files
+# ── Environment files ──
+# ignore ทุก .env* ในทุก subdirectory
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+# ยกเว้นไฟล์ example (ปลอดภัยที่จะ commit เพราะไม่มี secret จริง)
+!.env.example
+!.env.*.example
 
-# Logs
+# ── Logs ──
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+lerna-debug.log*
 
-# IDE
+# ── IDE ──
 .vscode/
 .idea/
 *.swp
 *.swo
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
 
-# OS
+# ── OS ──
 .DS_Store
+.DS_Store?
 Thumbs.db
+ehthumbs.db
+Desktop.ini
 
-# Testing
+# ── Testing & Coverage ──
 coverage/
+*.lcov
+.nyc_output/
 
-# Prisma
+# ── Next.js / SWC ──
+.swc/                   # SWC compiler cache (ถูกสร้างโดย Next.js อัตโนมัติ)
+.vercel/
+next-env.d.ts           # auto-generated โดย Next.js
+
+# ── Prisma ──
 backend/prisma/*.db
 backend/prisma/*.db-journal
 
-# TypeScript
+# ── TypeScript ──
 *.tsbuildinfo
 
-# Temporary files
+# ── Temporary files ──
 *.tmp
 .temp/
+.cache/
+
+# ── Docker ──
+# ไม่ต้อง ignore Dockerfile หรือ docker-compose.yml เพราะต้องการ commit
+# แต่ ignore override files ที่เป็น local-only
+docker-compose.override.yml

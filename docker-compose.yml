@@ -51,8 +51,8 @@ services:
   # ────────────────────────────────────────────────────────────
   backend:
     build:
-      context: ./backend              # ใช้ Dockerfile ใน ./backend/
-      dockerfile: Dockerfile
+      context: .                      # root context เพื่อให้เข้าถึง package-lock.json ที่ root
+      dockerfile: backend/Dockerfile  # ระบุ path ของ Dockerfile ชัดเจน
     container_name: technews_backend
     restart: unless-stopped
 
@@ -96,8 +96,8 @@ services:
   # ────────────────────────────────────────────────────────────
   frontend:
     build:
-      context: ./frontend             # ใช้ Dockerfile ใน ./frontend/
-      dockerfile: Dockerfile
+      context: .                      # root context เพื่อให้เข้าถึง package-lock.json ที่ root
+      dockerfile: frontend/Dockerfile # ระบุ path ของ Dockerfile ชัดเจน
       args:
         # ── Build-time args ──
         # NEXT_PUBLIC_* จะถูก bake เข้าไปใน JS bundle ตอน build

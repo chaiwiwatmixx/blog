@@ -1,0 +1,62 @@
+# ══════════════════════════════════════════════════════════════
+# Root .dockerignore — ใช้เมื่อ build context เป็น . (project root)
+# ══════════════════════════════════════════════════════════════
+
+# ── Dependencies (อย่า copy เข้า Docker daemon — ใหญ่มาก) ──
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+shared/node_modules/
+
+# ── Build outputs ──
+backend/dist/
+frontend/.next/
+frontend/out/
+frontend/.swc/
+
+# ── Test & Coverage ──
+backend/coverage/
+frontend/coverage/
+backend/tests/
+frontend/__tests__/
+**/*.test.ts
+**/*.spec.ts
+backend/jest.config.js
+backend/tsconfig.test.json
+frontend/jest.config.js
+frontend/jest.setup.js
+
+# ── Environment variables (ห้ามเอา secrets เข้า image) ──
+.env
+.env.*
+*.env.local
+*.env.*.local
+backend/.env
+backend/.env.*
+frontend/.env
+frontend/.env.*
+frontend/.env.local
+
+# ── Dev tooling ──
+backend/.eslintrc.js
+backend/.prettierrc
+frontend/.eslintrc.js
+frontend/.prettierrc
+.prettierrc
+
+# ── Docs & Specs ──
+specs/
+**/README.md
+
+# ── Workspace tooling ──
+.windsurf/
+.agents/
+.specify/
+
+# ── Git ──
+.git/
+.gitignore
+
+# ── macOS ──
+.DS_Store
+**/.DS_Store

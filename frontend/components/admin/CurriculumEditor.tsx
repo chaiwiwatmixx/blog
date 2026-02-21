@@ -252,7 +252,7 @@ export default function CurriculumEditor({
   /**
    * เริ่มแก้ไข Lesson
    */
-  const handleStartEditLesson = useCallback((sectionId: string, lesson: Lesson) => {
+  const handleStartEditLesson = useCallback((_sectionId: string, lesson: Lesson) => {
     setEditingLessonId(lesson.id);
     setEditingLessonData({
       title: lesson.title,

@@ -1,4 +1,5 @@
 /** @type {import('next').NextConfig} */
+const path = require('path');
 const withBundleAnalyzer = require('@next/bundle-analyzer')({
   enabled: process.env.ANALYZE === 'true',
 });
@@ -25,11 +26,14 @@ const nextConfig = {
     // รูปแบบภาพที่รองรับ (WebP, AVIF)
     formats: ['image/avif', 'image/webp'],
     // เวลา cache สำหรับ optimized images (default: 60 วินาที)
-    // ใน production ควรเพิ่มเป็น 3600 (1 ชั่วโมง) หรือมากกว่า
     minimumCacheTTL: 60,
   },
   // Experimental features
   experimental: {
+    // ── npm workspaces: ระบุ root ให้ Next.js trace dependencies จาก workspace root ──
+    // จำเป็นเพราะ node_modules ถูก hoist ไปอยู่ที่ root ไม่ใช่ใน frontend/
+    // หากไม่ set จะทำให้ .next/standalone/ ไม่มี node_modules แล้ว server.js รันไม่ได้
+    outputFileTracingRoot: path.join(__dirname, '../'),
     // เปิดใช้งาน optimizeCss เพื่อลดขนาด CSS
     optimizeCss: true,
   },
@@ -61,3 +65,4 @@ const nextConfig = {
 };
 
 module.exports = withBundleAnalyzer(nextConfig);
+
