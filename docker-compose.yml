@@ -1,0 +1,132 @@
+version: '3.9'
+
+# ══════════════════════════════════════════════════════════════
+# TechNews Platform — Docker Compose
+# ──────────────────────────────────────────────────────────────
+# ประกอบด้วย 3 services:
+#   1. db       — PostgreSQL database
+#   2. backend  — Express API server (port 8080)
+#   3. frontend — Next.js web app (port 3000)
+#
+# วิธีใช้งาน:
+#   รัน production:  docker compose up -d --build
+#   หยุด:           docker compose down
+#   ดู log:         docker compose logs -f
+#   รีเซ็ต DB:      docker compose down -v
+# ══════════════════════════════════════════════════════════════
+
+services:
+
+  # ────────────────────────────────────────────────────────────
+  # 1. PostgreSQL Database
+  # ────────────────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine          # ใช้ Alpine เพื่อขนาด image ที่เล็ก
+    container_name: technews_db
+    restart: unless-stopped            # restart อัตโนมัติยกเว้นถูกสั่งหยุดเอง
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: technews
+
+    volumes:
+      # เก็บข้อมูล DB ไว้ใน named volume เพื่อไม่ให้หายเมื่อ restart container
+      - postgres_data:/var/lib/postgresql/data
+
+    ports:
+      # expose port ออกมาให้เข้าถึงจากเครื่อง host ได้
+      # (เพื่อใช้ Prisma Studio หรือ DB client เช่น TablePlus)
+      - "5432:5432"
+
+    healthcheck:
+      # ตรวจสอบว่า PostgreSQL พร้อมรับ connection แล้วหรือยัง
+      test: ["CMD-SHELL", "pg_isready -U postgres -d technews"]
+      interval: 10s   # ตรวจทุก 10 วินาที
+      timeout: 5s     # รอผลสูงสุด 5 วินาที
+      retries: 5      # ลองใหม่สูงสุด 5 ครั้ง
+
+  # ────────────────────────────────────────────────────────────
+  # 2. Backend — Express API (TypeScript → compiled JS)
+  # ────────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend              # ใช้ Dockerfile ใน ./backend/
+      dockerfile: Dockerfile
+    container_name: technews_backend
+    restart: unless-stopped
+
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+
+      # ── Database ──
+      # ใช้ชื่อ service "db" แทน "localhost" เพราะทั้งคู่อยู่ใน Docker network เดียวกัน
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/technews?schema=public
+
+      # ── JWT ──
+      # ⚠️  ใน production จริงให้เปลี่ยนค่านี้ และใช้ Docker Secrets หรือ .env ที่ปลอดภัย
+      JWT_SECRET: ${JWT_SECRET:-yLx4X9Nse4/5JJh0T2VhdToFeVBNhj4RI7TNxEaMJtc0=}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-24h}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+
+      # ── CORS ──
+      # อนุญาตให้ frontend เรียก API ได้
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+
+      # ── Rate Limiting ──
+      RATE_LIMIT_WINDOW_MS: ${RATE_LIMIT_WINDOW_MS:-900000}
+      RATE_LIMIT_MAX_REQUESTS: ${RATE_LIMIT_MAX_REQUESTS:-100}
+
+      # ── Logging ──
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+
+    ports:
+      - "8080:8080"
+
+    depends_on:
+      db:
+        # รอให้ db healthy ก่อนจึงค่อย start backend
+        condition: service_healthy
+
+    # CMD ใน Dockerfile จะรัน: prisma migrate deploy && node dist/src/app.js
+
+  # ────────────────────────────────────────────────────────────
+  # 3. Frontend — Next.js (Standalone mode)
+  # ────────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend             # ใช้ Dockerfile ใน ./frontend/
+      dockerfile: Dockerfile
+      args:
+        # ── Build-time args ──
+        # NEXT_PUBLIC_* จะถูก bake เข้าไปใน JS bundle ตอน build
+        # ถ้าต้องการเปลี่ยน URL ต้อง build image ใหม่
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080/api/v1}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+        NEXT_PUBLIC_SITE_NAME: ${NEXT_PUBLIC_SITE_NAME:-TechNews}
+    container_name: technews_frontend
+    restart: unless-stopped
+
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: "0.0.0.0"
+
+      # ── ISR (Incremental Static Regeneration) ──
+      # ระยะเวลา revalidate หน้าที่ cache ไว้ (วินาที)
+      REVALIDATE_INTERVAL: ${REVALIDATE_INTERVAL:-60}
+
+    ports:
+      - "3000:3000"
+
+    depends_on:
+      - backend                        # รอให้ backend start ก่อน
+
+# ══════════════════════════════════════════════════════════════
+# Volumes
+# ══════════════════════════════════════════════════════════════
+volumes:
+  postgres_data:
+    # Named volume — ข้อมูล DB จะอยู่รอดแม้ container ถูกลบ
+    # ใช้ "docker compose down -v" เพื่อลบ volume พร้อมกัน

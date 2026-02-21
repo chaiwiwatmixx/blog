@@ -1,0 +1,33 @@
+# ── Dependencies ──
+node_modules/
+
+# ── Build output ──
+.next/
+out/
+
+# ── Test files ──
+__tests__/
+coverage/
+jest.config.js
+jest.setup.js
+
+# ── Environment variables (ห้ามเอา .env เข้า image เด็ดขาด) ──
+.env
+.env.*
+.env.local
+.env.*.local
+
+# ── Dev tooling ──
+.eslintrc.js
+.prettierrc
+README.md
+
+# ── Git ──
+.git/
+.gitignore
+
+# ── macOS ──
+.DS_Store
+
+# ── Next.js cache ──
+.swc/

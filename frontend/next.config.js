@@ -4,6 +4,10 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 });
 
 const nextConfig = {
+  // สร้าง production server แบบ standalone (รวม node_modules ที่จำเป็นเท่านั้น)
+  // ทำให้ Docker image เล็กลงมากและ deploy ง่ายขึ้น
+  output: 'standalone',
+
   // Image optimization configuration
   images: {
     // อนุญาตรูปภาพจากทุก domain (เพราะใช้ URL ภายนอก)

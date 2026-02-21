@@ -1,0 +1,33 @@
+# ── Dependencies ──
+node_modules/
+
+# ── Build output ──
+dist/
+
+# ── Test files ──
+tests/
+coverage/
+**/*.test.ts
+**/*.spec.ts
+jest.config.js
+
+# ── Environment variables (ห้ามเอา .env เข้า image เด็ดขาด) ──
+.env
+.env.*
+
+# ── Dev tooling ──
+.eslintrc.js
+.prettierrc
+tsconfig.test.json
+README.md
+
+# ── Git ──
+.git/
+.gitignore
+
+# ── macOS ──
+.DS_Store
+
+# ── TypeScript source maps (optional, ลดขนาด image) ──
+# comment บรรทัดนี้ถ้าต้องการ source maps ใน production สำหรับ debugging
+# *.map
